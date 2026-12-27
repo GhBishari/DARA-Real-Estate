@@ -209,27 +209,29 @@
     openOwnershipRequest: function (property) {
       var t = DARA.i18n.t.bind(DARA.i18n);
       var locProp = DARA.i18n.localizeProperty(property);
+      var firebaseMode = Boolean(DARA.config && DARA.config.firebase && DARA.config.firebase.enabled === true);
       var html =
         '<div class="demo-notice" style="margin-bottom:1.25rem;">' +
           '<i data-lucide="info" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--color-gold-accessible);"></i>' +
-          '<div>' + t('modal.ownershipNotice') + '</div>' +
+          '<div>' + t(firebaseMode ? 'modal.ownershipCloudNotice' : 'modal.ownershipNotice') + '</div>' +
         '</div>' +
+        '<div id="ownership-submit-error" style="margin-bottom:1rem;" aria-live="polite"></div>' +
         '<form id="ownership-request-form" novalidate>' +
           '<div class="form-grid">' +
             '<div class="form-field">' +
               '<label class="form-label" for="req-name">' + DARA.escapeHtml(t('modal.fullName')) + ' <span class="required-mark">*</span></label>' +
-              '<input class="form-control" id="req-name" name="customerName" type="text" required placeholder="' + DARA.escapeHtml(t('modal.fullNamePh')) + '">' +
+              '<input class="form-control" id="req-name" name="customerName" type="text" required maxlength="120" placeholder="' + DARA.escapeHtml(t('modal.fullNamePh')) + '">' +
               '<span class="form-error" data-error-for="customerName"></span>' +
             '</div>' +
             '<div class="form-grid form-grid--2">' +
               '<div class="form-field">' +
                 '<label class="form-label" for="req-email">' + DARA.escapeHtml(t('modal.email')) + ' <span class="required-mark">*</span></label>' +
-                '<input class="form-control" id="req-email" name="customerEmail" type="email" required placeholder="' + DARA.escapeHtml(t('modal.emailPh')) + '">' +
+                '<input class="form-control" id="req-email" name="customerEmail" type="email" required maxlength="254" placeholder="' + DARA.escapeHtml(t('modal.emailPh')) + '">' +
                 '<span class="form-error" data-error-for="customerEmail"></span>' +
               '</div>' +
               '<div class="form-field">' +
                 '<label class="form-label" for="req-phone">' + DARA.escapeHtml(t('modal.phone')) + ' <span class="required-mark">*</span></label>' +
-                '<input class="form-control" id="req-phone" name="customerPhone" type="tel" required placeholder="' + DARA.escapeHtml(t('modal.phonePh')) + '">' +
+                '<input class="form-control" id="req-phone" name="customerPhone" type="tel" required maxlength="30" placeholder="' + DARA.escapeHtml(t('modal.phonePh')) + '">' +
                 '<span class="form-error" data-error-for="customerPhone"></span>' +
               '</div>' +
             '</div>' +
@@ -243,12 +245,13 @@
             '</div>' +
             '<div class="form-field">' +
               '<label class="form-label" for="req-notes">' + DARA.escapeHtml(t('modal.notes')) + '</label>' +
-              '<textarea class="form-control" id="req-notes" name="notes" rows="3" placeholder="' + DARA.escapeHtml(t('modal.notesPh')) + '"></textarea>' +
+              '<textarea class="form-control" id="req-notes" name="notes" rows="3" maxlength="2000" placeholder="' + DARA.escapeHtml(t('modal.notesPh')) + '"></textarea>' +
+              '<span class="form-error" data-error-for="notes"></span>' +
             '</div>' +
           '</div>' +
           '<div class="dara-modal__actions">' +
             '<button type="button" class="btn btn--outline btn--sm" data-modal-cancel>' + DARA.escapeHtml(t('modal.cancel')) + '</button>' +
-            '<button type="submit" class="btn btn--primary btn--sm">' + DARA.escapeHtml(t('modal.submitOwnership')) + '</button>' +
+            '<button type="submit" class="btn btn--primary btn--sm" data-ownership-submit>' + DARA.escapeHtml(t('modal.submitOwnership')) + '</button>' +
           '</div>' +
         '</form>';
 
@@ -259,10 +262,16 @@
       });
 
       var form = instance.modal.querySelector('#ownership-request-form');
+      var errorBox = instance.modal.querySelector('#ownership-submit-error');
+      var submitBtn = form.querySelector('[data-ownership-submit]');
+      var isSubmitting = false;
+
       instance.modal.querySelector('[data-modal-cancel]').addEventListener('click', instance.close);
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (isSubmitting) return;
+
         var data = new FormData(form);
         var name = String(data.get('customerName') || '').trim();
         var email = String(data.get('customerEmail') || '').trim();
@@ -271,6 +280,7 @@
         var notes = String(data.get('notes') || '').trim();
 
         var valid = true;
+        if (errorBox) errorBox.innerHTML = '';
         form.querySelectorAll('.form-error').forEach(function (el) { el.textContent = ''; });
         form.querySelectorAll('.form-control').forEach(function (el) { el.classList.remove('is-invalid'); });
 
@@ -278,19 +288,41 @@
           valid = false;
           form.querySelector('[data-error-for="customerName"]').textContent = t('modal.errName');
           form.querySelector('[name="customerName"]').classList.add('is-invalid');
+        } else if (name.length > 120) {
+          valid = false;
+          form.querySelector('[data-error-for="customerName"]').textContent = t('modal.errNameMax');
+          form.querySelector('[name="customerName"]').classList.add('is-invalid');
         }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+        if (email.length > 254 || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
           valid = false;
           form.querySelector('[data-error-for="customerEmail"]').textContent = t('modal.errEmail');
           form.querySelector('[name="customerEmail"]').classList.add('is-invalid');
         }
+
         if (phone.length < 6) {
           valid = false;
           form.querySelector('[data-error-for="customerPhone"]').textContent = t('modal.errPhone');
           form.querySelector('[name="customerPhone"]').classList.add('is-invalid');
+        } else if (phone.length > 30) {
+          valid = false;
+          form.querySelector('[data-error-for="customerPhone"]').textContent = t('modal.errPhoneMax');
+          form.querySelector('[name="customerPhone"]').classList.add('is-invalid');
+        }
+
+        if (notes.length > 2000) {
+          valid = false;
+          form.querySelector('[data-error-for="notes"]').textContent = t('modal.errNotesMax');
+          form.querySelector('[name="notes"]').classList.add('is-invalid');
         }
 
         if (!valid) return;
+
+        isSubmitting = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = t('modal.submittingOwnership');
+        }
 
         DARA.services.requests.create({
           customerName: name,
@@ -302,7 +334,38 @@
           notes: notes
         }).then(function (record) {
           instance.close();
-          DARA.ui.toast(t('modal.toastOwnershipOk', { ref: record.reference }), 'success');
+          var toastKey = (record && record.persistence === 'firestore')
+            ? 'modal.toastOwnershipCloudOk'
+            : 'modal.toastOwnershipOk';
+          DARA.ui.toast(t(toastKey, { ref: record.reference }), 'success');
+        }).catch(function (err) {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = t('modal.submitOwnership');
+          }
+
+          var errCode = (err && err.code) ? String(err.code) : '';
+          var errMsg;
+          if (errCode === 'firebase-unavailable') {
+            errMsg = t('modal.errSubmitUnavailable');
+          } else if (errCode === 'firebase-timeout') {
+            errMsg = t('modal.errSubmitTimeout');
+          } else if (errCode) {
+            errMsg = t('modal.errSubmitRejected', { code: errCode });
+          } else {
+            errMsg = t('modal.errSubmitCloud');
+          }
+
+          if (errorBox) {
+            errorBox.innerHTML =
+              '<div class="alert alert--error" role="alert">' +
+                '<i data-lucide="alert-circle" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>' +
+                '<div>' + DARA.escapeHtml(errMsg) + '</div>' +
+              '</div>';
+            DARA.refreshIcons();
+          }
+          DARA.ui.toast(errMsg, 'error');
         });
       });
     },

@@ -1,0 +1,94 @@
+rules_version = '2';
+
+// DARA Real Estate — Cloud Firestore Security Rules
+// Default-deny policy: all reads, updates, deletes, and other collections are blocked.
+// Public visitors may only create strictly validated ownership request documents.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Validate that a field is a string whose length stays within [minLen, maxLen]
+    // and whose trimmed value meets the minimum non-whitespace length.
+    function isNonEmptyString(value, minLen, maxLen) {
+      return value is string
+        && value.size() >= minLen
+        && value.size() <= maxLen
+        && value.trim().size() >= minLen;
+    }
+
+    // Validate basic email format and RFC 5321 maximum length.
+    function isValidEmail(value) {
+      return value is string
+        && value.size() >= 5
+        && value.size() <= 254
+        && value.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Validate ISO calendar date strings formatted as YYYY-MM-DD.
+    function isValidIsoDate(value) {
+      return value is string
+        && value.size() == 10
+        && value.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    // Validate identifier-safe strings (e.g., request reference and propertyId).
+    function isSafeIdentifier(value, minLen, maxLen) {
+      return value is string
+        && value.size() >= minLen
+        && value.size() <= maxLen
+        && value.matches('^[a-zA-Z0-9][a-zA-Z0-9_-]*$');
+    }
+
+    // Enforce the exact schema and constraints for new ownership requests.
+    function isValidOwnershipRequest(data) {
+      let requiredFields = [
+        'reference',
+        'customerName',
+        'customerEmail',
+        'customerPhone',
+        'propertyId',
+        'propertyTitle',
+        'submittedAt',
+        'financingType',
+        'status',
+        'notes',
+        'createdAt'
+      ];
+
+      return data.keys().hasAll(requiredFields)
+        && data.keys().hasOnly(requiredFields)
+        && isSafeIdentifier(data.reference, 3, 40)
+        && isNonEmptyString(data.customerName, 2, 120)
+        && isValidEmail(data.customerEmail)
+        && isNonEmptyString(data.customerPhone, 6, 30)
+        && isSafeIdentifier(data.propertyId, 2, 64)
+        && isNonEmptyString(data.propertyTitle, 3, 160)
+        && isValidIsoDate(data.submittedAt)
+        && data.financingType is string
+        && data.financingType in [
+          'Private Cash Acquisition',
+          'Private Banking Facility',
+          'Family Office / Investment'
+        ]
+        && data.status is string
+        && data.status == 'New'
+        && data.notes is string
+        && data.notes.size() <= 2000
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    // Ownership Requests: write-once creation by public visitors only.
+    // Reads, listing, updates, and deletions remain completely disabled until
+    // authenticated admin verification is implemented.
+    match /ownershipRequests/{requestId} {
+      allow create: if isValidOwnershipRequest(request.resource.data);
+      allow get, list, update, delete: if false;
+    }
+
+    // Deny all access to every other collection and nested subcollection by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

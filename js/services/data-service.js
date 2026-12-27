@@ -126,6 +126,16 @@
       return Promise.resolve(resolveSeed(DARA.config.storageKeys.requests, DARA.demoRequests || []));
     },
     create: function (payload) {
+      var fbConfig = DARA.config && DARA.config.firebase;
+      if (fbConfig && fbConfig.enabled === true) {
+        if (!DARA.firestoreRequests || typeof DARA.firestoreRequests.create !== 'function') {
+          var unavailableErr = new Error('Cloud Firestore submission service is unavailable.');
+          unavailableErr.code = 'firebase-unavailable';
+          return Promise.reject(unavailableErr);
+        }
+        return DARA.firestoreRequests.create(payload);
+      }
+
       return this.list().then(function (items) {
         var record = {
           id: 'req-' + Date.now(),

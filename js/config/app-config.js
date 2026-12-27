@@ -41,6 +41,19 @@
       Land: 'assets/images/fallback-land.svg',
       Commercial: 'assets/images/fallback-commercial.svg',
       default: 'assets/images/fallback-villa.svg'
+    },
+    firebase: {
+      enabled: true,
+      sdkVersion: '13.5.1',
+      // Public Web App configuration (never store service account or private admin keys here).
+      webConfig: {
+        apiKey: 'AIzaSyDj0iX9vNJVLqe06xjt5BJGLsLP8gUbX2M',
+        authDomain: 'dara-real-estate.firebaseapp.com',
+        projectId: 'dara-real-estate',
+        storageBucket: 'dara-real-estate.firebasestorage.app',
+        messagingSenderId: '635409595248',
+        appId: '1:635409595248:web:01e2f4d73e8c835ab7edb5'
+      }
     }
   };
 

@@ -215,7 +215,7 @@
               '</div>' +
               '<div class="demo-notice" style="margin-top:1.25rem;">' +
                 '<i data-lucide="info" aria-hidden="true" style="width:15px;height:15px;flex-shrink:0;margin-top:2px;color:var(--color-gold-accessible);"></i>' +
-                '<div>' + DARA.escapeHtml(t('details.localNotice')) + '</div>' +
+                '<div>' + DARA.escapeHtml(t((DARA.config.firebase && DARA.config.firebase.enabled === true) ? 'details.cloudRequestNotice' : 'details.localNotice')) + '</div>' +
               '</div>' +
             '</aside>' +
           '</div>' +
