@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
   <meta name="description" content="DARA Real Estate — Curated architectural residences, private villas, urban penthouses, land parcels, and commercial assets. Find Your Place.">
   <title>DARA Real Estate — Find Your Place.</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -18,6 +19,8 @@
   <script defer src="js/config/app-config.js"></script>
   <script defer src="js/data/properties-data.js"></script>
   <script defer src="js/data/admin-demo-data.js"></script>
+  <script defer src="js/i18n/ar-data.js"></script>
+  <script defer src="js/i18n/translations.js"></script>
   <script defer src="js/services/storage-service.js"></script>
   <script defer src="js/services/data-service.js"></script>
   <script defer src="js/components/icons.js"></script>
@@ -26,8 +29,8 @@
   <script defer src="js/components/public-shell.js"></script>
   <script defer src="js/pages/home.js"></script>
 </head>
-<body data-root="." data-page="home">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+<body data-root="." data-page="home" data-title-key="title.home">
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skip">Skip to main content</a>
 
   <header id="site-header"></header>
 
@@ -41,17 +44,17 @@
 
       <div class="container hero__content">
         <div class="hero__editorial">
-          <span class="eyebrow eyebrow--light">DARA Real Estate &middot; Find Your Place.</span>
-          <h1 class="hero__title" id="hero-title">Find a Place That Feels Like Home.</h1>
-          <p class="hero__subtitle">
+          <span class="eyebrow eyebrow--light" data-i18n="home.heroEyebrow">DARA Real Estate &middot; Find Your Place.</span>
+          <h1 class="hero__title" id="hero-title" data-i18n="home.heroTitle">Find a Place That Feels Like Home.</h1>
+          <p class="hero__subtitle" data-i18n="home.heroSubtitle">
             Architectural villas, light-filled urban apartments, coastal land estates, and landmark commercial properties curated for discerning long-term ownership.
           </p>
           <div class="hero__actions">
             <a href="pages/properties.html" class="btn btn--gold btn--lg">
-              <span>Explore Properties</span>
+              <span data-i18n="home.exploreBtn">Explore Properties</span>
               <i data-lucide="arrow-right" aria-hidden="true"></i>
             </a>
-            <a href="pages/about.html" class="btn btn--outline-light btn--lg">Our Architectural Philosophy</a>
+            <a href="pages/about.html" class="btn btn--outline-light btn--lg" data-i18n="home.philosophyBtn">Our Architectural Philosophy</a>
           </div>
         </div>
 
@@ -59,34 +62,34 @@
         <form class="hero-search" id="hero-search-form" aria-label="Search properties">
           <div class="hero-search__grid">
             <div class="form-field">
-              <label class="form-label" for="hero-location">Location or Keyword</label>
-              <input class="form-control" id="hero-location" name="q" type="text" placeholder="District, residence name, or ref...">
+              <label class="form-label" for="hero-location" data-i18n="home.searchLabel">Location or Keyword</label>
+              <input class="form-control" id="hero-location" name="q" type="text" data-i18n-placeholder="home.searchPlaceholder" placeholder="District, residence name, or ref...">
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="hero-type">Property Type</label>
+              <label class="form-label" for="hero-type" data-i18n="home.typeLabel">Property Type</label>
               <select class="form-control" id="hero-type" name="type">
-                <option value="">All Property Types</option>
-                <option value="Villas">Villas</option>
-                <option value="Apartments">Apartments</option>
-                <option value="Land">Land</option>
-                <option value="Commercial">Commercial</option>
+                <option value="" data-i18n="home.typeAll">All Property Types</option>
+                <option value="Villas" data-i18n="type.Villas">Villas</option>
+                <option value="Apartments" data-i18n="type.Apartments">Apartments</option>
+                <option value="Land" data-i18n="type.Land">Land</option>
+                <option value="Commercial" data-i18n="type.Commercial">Commercial</option>
               </select>
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="hero-price">Price Range</label>
+              <label class="form-label" for="hero-price" data-i18n="home.priceLabel">Price Range</label>
               <select class="form-control" id="hero-price" name="priceRange">
-                <option value="">Any Valuation</option>
-                <option value="0-1500000">Up to $1,500,000</option>
-                <option value="1500000-3500000">$1,500,000 &ndash; $3,500,000</option>
-                <option value="3500000-">$3,500,000+</option>
+                <option value="" data-i18n="home.priceAny">Any Valuation</option>
+                <option value="0-1500000" data-i18n="home.price1">Up to $1,500,000</option>
+                <option value="1500000-3500000" data-i18n="home.price2">$1,500,000 &ndash; $3,500,000</option>
+                <option value="3500000-" data-i18n="home.price3">$3,500,000+</option>
               </select>
             </div>
 
             <button type="submit" class="btn btn--primary" style="height: 44px;">
               <i data-lucide="search" aria-hidden="true"></i>
-              <span>Search Portfolio</span>
+              <span data-i18n="home.searchBtn">Search Portfolio</span>
             </button>
           </div>
         </form>
@@ -98,14 +101,14 @@
       <div class="container">
         <div class="section-header">
           <div class="section-header__copy">
-            <span class="eyebrow">Selected Portfolio</span>
-            <h2 class="section-heading" id="featured-heading">Featured Residences &amp; Estates</h2>
-            <p class="section-lead">
+            <span class="eyebrow" data-i18n="home.featuredEyebrow">Selected Portfolio</span>
+            <h2 class="section-heading" id="featured-heading" data-i18n="home.featuredTitle">Featured Residences &amp; Estates</h2>
+            <p class="section-lead" data-i18n="home.featuredLead">
               Handpicked architectural properties representing clarity of proportion, enduring materials, and prime siting.
             </p>
           </div>
           <a href="pages/properties.html" class="btn btn--outline">
-            <span>View All Listings</span>
+            <span data-i18n="home.viewAllBtn">View All Listings</span>
             <i data-lucide="arrow-right" aria-hidden="true"></i>
           </a>
         </div>
@@ -123,9 +126,9 @@
       <div class="container">
         <div class="section-header">
           <div class="section-header__copy">
-            <span class="eyebrow">Asset Disciplines</span>
-            <h2 class="section-heading" id="categories-heading">Browse by Property Category</h2>
-            <p class="section-lead">
+            <span class="eyebrow" data-i18n="home.categoriesEyebrow">Asset Disciplines</span>
+            <h2 class="section-heading" id="categories-heading" data-i18n="home.categoriesTitle">Browse by Property Category</h2>
+            <p class="section-lead" data-i18n="home.categoriesLead">
               Explore residential sanctuaries, architectural apartments, development parcels, and institutional commercial holdings.
             </p>
           </div>
@@ -144,32 +147,32 @@
           </div>
 
           <div class="editorial-split__body">
-            <span class="eyebrow">About DARA Real Estate</span>
-            <h2 class="section-heading" id="about-intro-heading">Stewardship for Architecture Worth Holding.</h2>
-            <p style="color:var(--color-charcoal-muted);line-height:1.75;">
+            <span class="eyebrow" data-i18n="home.aboutEyebrow">About DARA Real Estate</span>
+            <h2 class="section-heading" id="about-intro-heading" data-i18n="home.aboutTitle">Stewardship for Architecture Worth Holding.</h2>
+            <p style="color:var(--color-charcoal-muted);line-height:1.75;" data-i18n="home.aboutP1">
               Founded around the conviction that real estate is both an emotional sanctuary and a generational asset, DARA pairs private advisory rigor with an editorial eye for architectural integrity.
             </p>
-            <p style="color:var(--color-charcoal-muted);line-height:1.75;">
+            <p style="color:var(--color-charcoal-muted);line-height:1.75;" data-i18n="home.aboutP2">
               From coastal limestone villas to high-performing commercial floors, every property in our portfolio is curated for provenance, natural light, and long-term spatial value.
             </p>
 
             <div class="editorial-stats">
               <div>
                 <div class="editorial-stat__value">4</div>
-                <div class="editorial-stat__label">Core Asset Classes</div>
+                <div class="editorial-stat__label" data-i18n="home.stat1">Core Asset Classes</div>
               </div>
               <div>
                 <div class="editorial-stat__value">100%</div>
-                <div class="editorial-stat__label">Curated Dossiers</div>
+                <div class="editorial-stat__label" data-i18n="home.stat2">Curated Dossiers</div>
               </div>
               <div>
                 <div class="editorial-stat__value">1:1</div>
-                <div class="editorial-stat__label">Private Advisory Focus</div>
+                <div class="editorial-stat__label" data-i18n="home.stat3">Private Advisory Focus</div>
               </div>
             </div>
 
             <div style="margin-top:0.5rem;">
-              <a href="pages/about.html" class="btn btn--outline">Discover Our Story</a>
+              <a href="pages/about.html" class="btn btn--outline" data-i18n="home.discoverBtn">Discover Our Story</a>
             </div>
           </div>
         </div>
@@ -181,9 +184,9 @@
       <div class="container">
         <div class="section-header">
           <div class="section-header__copy">
-            <span class="eyebrow">The DARA Standard</span>
-            <h2 class="section-heading" id="why-dara-heading">Why Clients Choose DARA</h2>
-            <p class="section-lead">
+            <span class="eyebrow" data-i18n="home.whyEyebrow">The DARA Standard</span>
+            <h2 class="section-heading" id="why-dara-heading" data-i18n="home.whyTitle">Why Clients Choose DARA</h2>
+            <p class="section-lead" data-i18n="home.whyLead">
               A calm, transparent advisory process crafted around precision documentation and personal stewardship.
             </p>
           </div>
@@ -192,32 +195,32 @@
         <div class="pillars-grid">
           <article class="pillar-card">
             <span class="pillar-card__num">01</span>
-            <h3 class="pillar-card__title">Architectural Curation</h3>
-            <p class="pillar-card__text">
+            <h3 class="pillar-card__title" data-i18n="home.pillar1Title">Architectural Curation</h3>
+            <p class="pillar-card__text" data-i18n="home.pillar1Text">
               Every listing is selected for structural integrity, natural daylighting, and timeless materiality rather than volume metrics.
             </p>
           </article>
 
           <article class="pillar-card">
             <span class="pillar-card__num">02</span>
-            <h3 class="pillar-card__title">Transparent Dossiers</h3>
-            <p class="pillar-card__text">
+            <h3 class="pillar-card__title" data-i18n="home.pillar2Title">Transparent Dossiers</h3>
+            <p class="pillar-card__text" data-i18n="home.pillar2Text">
               Comprehensive technical specifications, plot dimensions, and zoning clarity accompany every property inquiry.
             </p>
           </article>
 
           <article class="pillar-card">
             <span class="pillar-card__num">03</span>
-            <h3 class="pillar-card__title">Private Acquisition</h3>
-            <p class="pillar-card__text">
+            <h3 class="pillar-card__title" data-i18n="home.pillar3Title">Private Acquisition</h3>
+            <p class="pillar-card__text" data-i18n="home.pillar3Text">
               Dedicated ownership advisors guide private viewings, due diligence timelines, and bespoke asset acquisition paths.
             </p>
           </article>
 
           <article class="pillar-card">
             <span class="pillar-card__num">04</span>
-            <h3 class="pillar-card__title">Multi-Sector Reach</h3>
-            <p class="pillar-card__text">
+            <h3 class="pillar-card__title" data-i18n="home.pillar4Title">Multi-Sector Reach</h3>
+            <p class="pillar-card__text" data-i18n="home.pillar4Text">
               Unified guidance across primary residences, high-yield urban apartments, prime land plots, and commercial headquarters.
             </p>
           </article>
@@ -230,15 +233,15 @@
       <div class="container">
         <div class="cta-band">
           <div class="cta-band__copy">
-            <span class="eyebrow eyebrow--light">Private Consultation</span>
-            <h2 class="cta-band__title" id="cta-heading">Ready to Find Your Place?</h2>
-            <p class="cta-band__text">
+            <span class="eyebrow eyebrow--light" data-i18n="home.ctaEyebrow">Private Consultation</span>
+            <h2 class="cta-band__title" id="cta-heading" data-i18n="home.ctaTitle">Ready to Find Your Place?</h2>
+            <p class="cta-band__text" data-i18n="home.ctaText">
               Browse our curated properties portfolio or connect directly with a DARA private client advisor to discuss your residential or investment goals.
             </p>
           </div>
           <div class="cta-band__actions">
-            <a href="pages/properties.html" class="btn btn--gold btn--lg">Explore Properties</a>
-            <a href="pages/contact.html" class="btn btn--outline-light btn--lg">Contact Advisory</a>
+            <a href="pages/properties.html" class="btn btn--gold btn--lg" data-i18n="home.exploreBtn">Explore Properties</a>
+            <a href="pages/contact.html" class="btn btn--outline-light btn--lg" data-i18n="home.ctaContact">Contact Advisory</a>
           </div>
         </div>
       </div>
