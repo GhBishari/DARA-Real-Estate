@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Contact DARA Real Estate private advisory office for viewings, property dossiers, and investment inquiries.">
+  <title>Contact Advisory — DARA Real Estate</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/public.css">
+
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="../js/config/app-config.js"></script>
+  <script defer src="../js/data/properties-data.js"></script>
+  <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/services/storage-service.js"></script>
+  <script defer src="../js/services/data-service.js"></script>
+  <script defer src="../js/components/icons.js"></script>
+  <script defer src="../js/components/ui-feedback.js"></script>
+  <script defer src="../js/components/public-shell.js"></script>
+  <script defer src="../js/pages/contact.js"></script>
+</head>
+
+<body data-root=".." data-page="contact">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <span class="eyebrow">Private Office</span>
+        <h1 class="page-banner__title">Connect With DARA Advisory</h1>
+        <p class="page-banner__desc">
+          Arrange a private architectural viewing, request a technical dossier, or speak with our residential and
+          commercial investment advisors.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="contact-layout">
+          <!-- Contact Information Panel -->
+          <aside class="contact-info-card" aria-label="DARA Office Details">
+            <span class="eyebrow eyebrow--light">Advisory Desk</span>
+            <h2 class="section-heading" style="color:var(--color-white);margin-top:0.5rem;">DARA Real Estate</h2>
+            <p style="color:rgba(242,237,228,0.8);margin-top:0.75rem;font-size:var(--text-sm);line-height:1.7;">
+              Our private office welcomes inquiries by appointment across residential estates, urban penthouses, land
+              holdings, and commercial assets.
+            </p>
+
+            <div class="contact-info-list">
+              <div class="contact-info-item">
+                <i data-lucide="map-pin" aria-hidden="true"></i>
+                <div>
+                  <div
+                    style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.12em;color:var(--color-sand);">
+                    Office Address</div>
+                  <div style="margin-top:3px;">Alserkal Pavilion, Suite 14, Architectural District</div>
+                </div>
+              </div>
+
+              <div class="contact-info-item">
+                <i data-lucide="mail" aria-hidden="true"></i>
+                <div>
+                  <div
+                    style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.12em;color:var(--color-sand);">
+                    Direct Advisory Email</div>
+                  <div style="margin-top:3px;">advisory@dara-realestate.example</div>
+                </div>
+              </div>
+
+              <div class="contact-info-item">
+                <i data-lucide="phone" aria-hidden="true"></i>
+                <div>
+                  <div
+                    style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.12em;color:var(--color-sand);">
+                    Private Line</div>
+                  <div style="margin-top:3px;">+967 774821268</div>
+                </div>
+              </div>
+
+              <div class="contact-info-item">
+                <i data-lucide="clock" aria-hidden="true"></i>
+                <div>
+                  <div
+                    style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.12em;color:var(--color-sand);">
+                    Consultation Hours</div>
+                  <div style="margin-top:3px;">Sunday &ndash; Friday, 9:00 AM &ndash; 6:30 PM</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Contact Form Card -->
+          <div class="contact-form-card">
+            <div class="demo-notice" style="margin-bottom:1.5rem;">
+              <i data-lucide="info" aria-hidden="true"
+                style="width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--color-gold-accessible);"></i>
+              <div>
+                <strong>Client-Side Notice:</strong> Inquiries are validated immediately and recorded in your local browser session (accessible under Private Office Messages). An external mail server or remote database is <strong>not connected</strong> in this standalone edition.
+              </div>
+            </div>
+
+            <div id="contact-feedback" style="margin-bottom:1.25rem;" aria-live="polite"></div>
+
+            <form id="contact-form" novalidate>
+              <div class="form-grid">
+                <div class="form-grid form-grid--2">
+                  <div class="form-field">
+                    <label class="form-label" for="contact-name">Full Name <span class="required-mark">*</span></label>
+                    <input class="form-control" id="contact-name" name="name" type="text" required
+                      placeholder="e.g., Nadia Al-Khouri">
+                    <span class="form-error" data-error-for="name"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="contact-email">Email Address <span
+                        class="required-mark">*</span></label>
+                    <input class="form-control" id="contact-email" name="email" type="email" required
+                      placeholder="name@example.com">
+                    <span class="form-error" data-error-for="email"></span>
+                  </div>
+                </div>
+
+                <div class="form-grid form-grid--2">
+                  <div class="form-field">
+                    <label class="form-label" for="contact-phone">Telephone (Optional)</label>
+                    <input class="form-control" id="contact-phone" name="phone" type="tel"
+                      placeholder="+971 50 000 0000">
+                    <span class="form-error" data-error-for="phone"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="contact-subject">Inquiry Subject <span
+                        class="required-mark">*</span></label>
+                    <select class="form-control" id="contact-subject" name="subject" required>
+                      <option value="">Select inquiry focus...</option>
+                      <option value="Private Property Viewing">Private Property Viewing</option>
+                      <option value="Ownership & Acquisition Brief">Ownership &amp; Acquisition Brief</option>
+                      <option value="Commercial & Land Investment">Commercial &amp; Land Investment</option>
+                      <option value="General Advisory Consultation">General Advisory Consultation</option>
+                    </select>
+                    <span class="form-error" data-error-for="subject"></span>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="contact-message">Message <span class="required-mark">*</span></label>
+                  <textarea class="form-control" id="contact-message" name="message" rows="5" required
+                    placeholder="Tell us about the residence, location, or investment profile you are exploring..."></textarea>
+                  <span class="form-error" data-error-for="message"></span>
+                </div>
+
+                <div>
+                  <button type="submit" class="btn btn--primary btn--lg">
+                    <span>Send Inquiry</span>
+                    <i data-lucide="send" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="DARA Land Portfolio Placeholder">
+  <rect width="1200" height="800" fill="#F2EDE4"/>
+  <path d="M0 540 Q280 430 580 510 T1200 470 L1200 800 L0 800 Z" fill="#D8C8B3" opacity="0.65"/>
+  <path d="M0 610 Q340 530 700 600 T1200 560 L1200 800 L0 800 Z" fill="#A68A62" opacity="0.28"/>
+  <path d="M180 620 Q460 570 760 630 T1120 600" fill="none" stroke="#292824" stroke-width="1.5" stroke-dasharray="8 8"/>
+  <circle cx="900" cy="230" r="64" fill="none" stroke="#A68A62" stroke-width="2"/>
+  <rect x="240" y="210" width="460" height="210" fill="none" stroke="#292824" stroke-width="1.5"/>
+  <line x1="240" y1="210" x2="700" y2="420" stroke="#A68A62" stroke-width="1" stroke-dasharray="5 5"/>
+  <text x="600" y="110" text-anchor="middle" font-family="Georgia, serif" font-size="26" letter-spacing="8" fill="#292824">DARA LAND &amp; ESTATES</text>
+  <text x="600" y="145" text-anchor="middle" font-family="sans-serif" font-size="12" letter-spacing="4" fill="#A68A62">PRIME DEVELOPMENT PARCELS</text>
+</svg>

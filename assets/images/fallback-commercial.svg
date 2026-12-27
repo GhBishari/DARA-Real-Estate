@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="DARA Commercial Property Placeholder">
+  <rect width="1200" height="800" fill="#F2EDE4"/>
+  <rect x="300" y="180" width="320" height="490" fill="#FFFFFF" stroke="#292824" stroke-width="2"/>
+  <rect x="620" y="250" width="280" height="420" fill="#D8C8B3" opacity="0.45" stroke="#292824" stroke-width="2"/>
+  <line x1="340" y1="240" x2="580" y2="240" stroke="#A68A62" stroke-width="2"/>
+  <line x1="340" y1="300" x2="580" y2="300" stroke="#A68A62" stroke-width="2"/>
+  <line x1="340" y1="360" x2="580" y2="360" stroke="#A68A62" stroke-width="2"/>
+  <line x1="340" y1="420" x2="580" y2="420" stroke="#A68A62" stroke-width="2"/>
+  <line x1="340" y1="480" x2="580" y2="480" stroke="#A68A62" stroke-width="2"/>
+  <line x1="340" y1="540" x2="580" y2="540" stroke="#A68A62" stroke-width="2"/>
+  <line x1="200" y1="670" x2="1000" y2="670" stroke="#292824" stroke-width="2"/>
+  <text x="600" y="100" text-anchor="middle" font-family="Georgia, serif" font-size="26" letter-spacing="8" fill="#292824">DARA COMMERCIAL</text>
+  <text x="600" y="135" text-anchor="middle" font-family="sans-serif" font-size="12" letter-spacing="4" fill="#A68A62">ARCHITECTURAL BUSINESS ASSETS</text>
+</svg>

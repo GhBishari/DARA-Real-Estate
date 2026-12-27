@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ownership Requests — DARA Private Office</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="../js/config/app-config.js"></script>
+  <script defer src="../js/data/properties-data.js"></script>
+  <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/services/storage-service.js"></script>
+  <script defer src="../js/services/data-service.js"></script>
+  <script defer src="../js/components/icons.js"></script>
+  <script defer src="../js/components/ui-feedback.js"></script>
+  <script defer src="../js/components/admin-shell.js"></script>
+  <script defer src="../js/pages/admin-requests.js"></script>
+</head>
+<body class="admin-body" data-root=".." data-admin-page="requests" data-admin-title="Ownership Requests">
+  <div class="admin-shell" id="admin-app">
+    <div class="admin-main">
+      <header id="admin-topbar"></header>
+
+      <main class="admin-content">
+        <div id="admin-demo-banner"></div>
+
+        <section class="admin-panel" aria-label="Ownership Requests Table">
+          <div class="admin-panel__header">
+            <div>
+              <h2 class="admin-panel__title">Client Ownership Requests</h2>
+              <p class="form-help" id="requests-count">Loading requests...</p>
+            </div>
+          </div>
+
+          <div class="admin-filter-bar">
+            <label class="sr-only" for="requests-search">Search ownership requests</label>
+            <input class="form-control" id="requests-search" type="search" placeholder="Search customer, property, or ref...">
+
+            <label class="sr-only" for="requests-status-filter">Filter by request status</label>
+            <select class="form-control" id="requests-status-filter">
+              <option value="">All Statuses</option>
+              <option value="New">New</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Customer Name</th>
+                  <th>Requested Property</th>
+                  <th>Submission Date</th>
+                  <th>Status</th>
+                  <th>Update Status / Dossier</th>
+                </tr>
+              </thead>
+              <tbody id="requests-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

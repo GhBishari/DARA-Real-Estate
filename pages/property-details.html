@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Property dossier, architectural specifications, image gallery, and acquisition inquiry — DARA Real Estate.">
+  <title>Property Dossier — DARA Real Estate</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/public.css">
+
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="../js/config/app-config.js"></script>
+  <script defer src="../js/data/properties-data.js"></script>
+  <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/services/storage-service.js"></script>
+  <script defer src="../js/services/data-service.js"></script>
+  <script defer src="../js/components/icons.js"></script>
+  <script defer src="../js/components/ui-feedback.js"></script>
+  <script defer src="../js/components/property-card.js"></script>
+  <script defer src="../js/components/public-shell.js"></script>
+  <script defer src="../js/pages/property-details.js"></script>
+</head>
+<body data-root=".." data-page="properties">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <div id="property-details-root">
+      <div class="container section">
+        <div class="loading-state">
+          <div class="skeleton-card" style="height:420px;grid-column:1 / -1;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>
