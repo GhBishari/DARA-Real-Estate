@@ -31,23 +31,24 @@
           officeLocation: form.officeLocation.value.trim(),
           defaultCurrency: form.defaultCurrency.value
         }).then(function () {
-          DARA.ui.toast('Preferences saved locally in browser storage.', 'success');
+          DARA.ui.toast(DARA.i18n.t('set.toastSaved'), 'success');
         });
       });
     }
 
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
+        var t = DARA.i18n.t.bind(DARA.i18n);
         DARA.ui.confirm({
-          eyebrow: 'Catalog Reset',
-          title: 'Restore Default Portfolio Data?',
-          message: 'This clears any local browser edits made to properties, ownership requests, categories, messages, and settings, restoring the original portfolio dataset.',
-          confirmLabel: 'Restore Defaults',
+          eyebrow: t('set.confirmEyebrow'),
+          title: t('set.confirmTitle'),
+          message: t('set.confirmMsg'),
+          confirmLabel: t('set.confirmBtn'),
           danger: true
         }).then(function (ok) {
           if (!ok) return;
           DARA.storage.resetAllDemoData();
-          DARA.ui.toast('Default portfolio dataset restored.', 'success');
+          DARA.ui.toast(t('set.toastReset'), 'success');
           setTimeout(function () {
             global.location.reload();
           }, 550);

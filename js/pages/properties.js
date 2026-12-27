@@ -58,6 +58,7 @@
     var countEl = document.getElementById('properties-count');
     if (!grid) return;
 
+    var t = DARA.i18n.t.bind(DARA.i18n);
     var favorites = DARA.storage.getFavorites();
     var qLower = state.q.toLowerCase();
     var minVal = state.minPrice !== '' ? Number(state.minPrice) : null;
@@ -68,7 +69,11 @@
       if (state.type && prop.type !== state.type) return false;
 
       if (qLower) {
-        var haystack = [prop.title, prop.location, prop.city, prop.referenceNumber, prop.type]
+        var ar = (DARA.arData && DARA.arData.properties && DARA.arData.properties[prop.id]) || {};
+        var haystack = [
+          prop.title, prop.location, prop.city, prop.referenceNumber, prop.type,
+          ar.title || '', ar.location || '', ar.city || '', DARA.i18n.translateType(prop.type)
+        ]
           .join(' ')
           .toLowerCase();
         if (haystack.indexOf(qLower) === -1) return false;
@@ -86,8 +91,8 @@
     });
 
     if (countEl) {
-      var label = filtered.length + ' of ' + state.allPublished.length + ' properties displayed';
-      if (state.savedOnly) label += ' (Saved Favorites Filter Active)';
+      var label = t('catalog.countText', { shown: filtered.length, total: state.allPublished.length });
+      if (state.savedOnly) label += t('catalog.countSavedSuffix');
       countEl.textContent = label;
     }
 
@@ -95,13 +100,9 @@
       grid.innerHTML =
         '<div class="empty-state" style="grid-column: 1 / -1;">' +
           '<div class="empty-state__icon"><i data-lucide="search-x" aria-hidden="true"></i></div>' +
-          '<h2 class="empty-state__title">' + (state.savedOnly ? 'No Saved Properties Yet' : 'No Matching Properties Found') + '</h2>' +
-          '<p class="empty-state__text">' +
-            (state.savedOnly
-              ? 'Tap the heart icon on any residence or asset to save it to your local browser collection.'
-              : 'Try broadening your search keywords, changing the property type, or clearing the price limits.') +
-          '</p>' +
-          '<button type="button" class="btn btn--primary btn--sm" id="empty-reset-btn">Reset All Filters</button>' +
+          '<h2 class="empty-state__title">' + DARA.escapeHtml(t(state.savedOnly ? 'catalog.emptySavedTitle' : 'catalog.emptySearchTitle')) + '</h2>' +
+          '<p class="empty-state__text">' + DARA.escapeHtml(t(state.savedOnly ? 'catalog.emptySavedText' : 'catalog.emptySearchText')) + '</p>' +
+          '<button type="button" class="btn btn--primary btn--sm" id="empty-reset-btn">' + DARA.escapeHtml(t('catalog.resetAllBtn')) + '</button>' +
         '</div>';
 
       var resetBtn = document.getElementById('empty-reset-btn');
@@ -220,5 +221,11 @@
       state.allPublished = items;
       applyFiltersAndRender();
     });
+  });
+
+  global.addEventListener('dara:lang-changed', function () {
+    if (state.allPublished.length) {
+      applyFiltersAndRender();
+    }
   });
 })(window);

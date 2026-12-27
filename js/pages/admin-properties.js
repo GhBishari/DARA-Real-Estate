@@ -12,6 +12,7 @@
     var countEl = document.getElementById('admin-properties-count');
     if (!tbody) return;
 
+    var t = DARA.i18n.t.bind(DARA.i18n);
     var q = (document.getElementById('admin-prop-search').value || '').trim().toLowerCase();
     var type = document.getElementById('admin-prop-type').value;
     var status = document.getElementById('admin-prop-status').value;
@@ -20,59 +21,66 @@
       if (type && p.type !== type) return false;
       if (status && p.status !== status) return false;
       if (q) {
-        var hay = [p.title, p.location, p.city, p.referenceNumber, p.type].join(' ').toLowerCase();
+        var ar = (DARA.arData && DARA.arData.properties && DARA.arData.properties[p.id]) || {};
+        var hay = [
+          p.title, p.location, p.city, p.referenceNumber, p.type,
+          ar.title || '', ar.location || '', ar.city || '', DARA.i18n.translateType(p.type)
+        ].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
     });
 
     if (countEl) {
-      countEl.textContent = filtered.length + ' of ' + properties.length + ' listings';
+      countEl.textContent = t('admProp.count', { shown: filtered.length, total: properties.length });
     }
 
     if (!filtered.length) {
       tbody.innerHTML =
         '<tr>' +
           '<td colspan="6" style="padding:2.5rem;text-align:center;color:var(--color-charcoal-muted);">' +
-            'No listings match the current filter criteria.' +
+            DARA.escapeHtml(t('admProp.empty')) +
           '</td>' +
         '</tr>';
       return;
     }
 
     tbody.innerHTML = filtered.map(function (p) {
+      var locProp = DARA.i18n.localizeProperty(p);
       var isPub = p.status === 'Published';
+      var typeLabel = DARA.i18n.translateType(p.type);
+      var statusLabel = DARA.i18n.translateStatus(p.status);
       return (
         '<tr>' +
           '<td>' +
             '<div class="table-property-cell">' +
               '<img class="table-property-thumb" src="' + DARA.escapeHtml(p.mainImage) + '" alt="" data-fallback-type="' + DARA.escapeHtml(p.type) + '">' +
               '<div>' +
-                '<div style="font-weight:600;">' + DARA.escapeHtml(p.title) + '</div>' +
-                '<div style="font-size:var(--text-xs);color:var(--color-charcoal-muted);">' + DARA.escapeHtml(p.referenceNumber) + ' &middot; ' + DARA.escapeHtml(p.location) + '</div>' +
+                '<div style="font-weight:600;">' + DARA.escapeHtml(locProp.title) + '</div>' +
+                '<div style="font-size:var(--text-xs);color:var(--color-charcoal-muted);"><span class="bidi-ltr">' + DARA.escapeHtml(p.referenceNumber) + '</span> &middot; ' + DARA.escapeHtml(locProp.location) + '</div>' +
               '</div>' +
             '</div>' +
           '</td>' +
-          '<td>' + DARA.escapeHtml(p.type) + '</td>' +
-          '<td><strong>' + DARA.escapeHtml(DARA.formatCurrency(p.price)) + '</strong></td>' +
+          '<td>' + DARA.escapeHtml(typeLabel) + '</td>' +
+          '<td><strong class="bidi-ltr">' + DARA.escapeHtml(DARA.formatCurrency(p.price)) + '</strong></td>' +
           '<td>' + DARA.escapeHtml(DARA.formatArea(p.area)) + '</td>' +
           '<td>' +
-            '<button type="button" class="badge ' + DARA.adminShell.statusBadgeClass(p.status) + '" data-toggle-status="' + DARA.escapeHtml(p.id) + '" title="Toggle Published / Draft status">' +
-              DARA.escapeHtml(p.status) +
+            '<button type="button" class="badge ' + DARA.adminShell.statusBadgeClass(p.status) + '" data-toggle-status="' + DARA.escapeHtml(p.id) + '" title="' + DARA.escapeHtml(t('admProp.toggleStatusHint')) + '">' +
+              DARA.escapeHtml(statusLabel) +
             '</button>' +
           '</td>' +
           '<td>' +
             '<div class="table-actions">' +
-              '<a class="icon-action-btn" href="../pages/property-details.html?id=' + encodeURIComponent(p.id) + '" title="View Public Details" aria-label="View ' + DARA.escapeHtml(p.title) + '">' +
+              '<a class="icon-action-btn" href="../pages/property-details.html?id=' + encodeURIComponent(p.id) + '" title="' + DARA.escapeHtml(t('admProp.viewTitle')) + '" aria-label="' + DARA.escapeHtml(t('admProp.viewTitle') + ' ' + locProp.title) + '">' +
                 '<i data-lucide="eye" aria-hidden="true"></i>' +
               '</a>' +
-              '<a class="icon-action-btn" href="edit-property.html?id=' + encodeURIComponent(p.id) + '" title="Edit Property" aria-label="Edit ' + DARA.escapeHtml(p.title) + '">' +
+              '<a class="icon-action-btn" href="edit-property.html?id=' + encodeURIComponent(p.id) + '" title="' + DARA.escapeHtml(t('admProp.editTitle')) + '" aria-label="' + DARA.escapeHtml(t('admProp.editTitle') + ' ' + locProp.title) + '">' +
                 '<i data-lucide="pencil" aria-hidden="true"></i>' +
               '</a>' +
-              '<button type="button" class="icon-action-btn" data-toggle-status="' + DARA.escapeHtml(p.id) + '" title="' + (isPub ? 'Unpublish (Draft)' : 'Publish Listing') + '" aria-label="Toggle publish status for ' + DARA.escapeHtml(p.title) + '">' +
+              '<button type="button" class="icon-action-btn" data-toggle-status="' + DARA.escapeHtml(p.id) + '" title="' + DARA.escapeHtml(t(isPub ? 'admProp.unpublishTitle' : 'admProp.publishTitle')) + '" aria-label="' + DARA.escapeHtml(t('admProp.toggleStatusHint')) + '">' +
                 '<i data-lucide="' + (isPub ? 'eye-off' : 'check-circle-2') + '" aria-hidden="true"></i>' +
               '</button>' +
-              '<button type="button" class="icon-action-btn icon-action-btn--danger" data-delete-prop="' + DARA.escapeHtml(p.id) + '" title="Delete Listing" aria-label="Delete ' + DARA.escapeHtml(p.title) + '">' +
+              '<button type="button" class="icon-action-btn icon-action-btn--danger" data-delete-prop="' + DARA.escapeHtml(p.id) + '" title="' + DARA.escapeHtml(t('admProp.deleteTitle')) + '" aria-label="' + DARA.escapeHtml(t('admProp.deleteTitle') + ' ' + locProp.title) + '">' +
                 '<i data-lucide="trash-2" aria-hidden="true"></i>' +
               '</button>' +
             '</div>' +
@@ -104,12 +112,13 @@
     var tbody = document.getElementById('admin-properties-tbody');
     if (tbody) {
       tbody.addEventListener('click', function (e) {
+        var t = DARA.i18n.t.bind(DARA.i18n);
         var toggleBtn = e.target.closest('[data-toggle-status]');
         if (toggleBtn) {
           var id = toggleBtn.getAttribute('data-toggle-status');
           DARA.services.properties.toggleStatus(id).then(function (updated) {
             if (updated) {
-              DARA.ui.toast('Listing status updated to ' + updated.status + '.', 'success');
+              DARA.ui.toast(t('admProp.toastStatus', { status: DARA.i18n.translateStatus(updated.status) }), 'success');
               loadAndRender();
             }
           });
@@ -120,16 +129,17 @@
         if (delBtn) {
           var delId = delBtn.getAttribute('data-delete-prop');
           var target = properties.find(function (p) { return p.id === delId; });
+          var locTitle = target ? DARA.i18n.localizeProperty(target).title : delId;
           DARA.ui.confirm({
-            eyebrow: 'Confirm Deletion',
-            title: 'Remove Property Listing?',
-            message: 'Remove "' + (target ? target.title : delId) + '" from your local browser portfolio? You can restore default catalog records anytime in Settings.',
-            confirmLabel: 'Delete Listing',
+            eyebrow: t('admProp.delEyebrow'),
+            title: t('admProp.delTitle'),
+            message: t('admProp.delMsg', { title: locTitle }),
+            confirmLabel: t('admProp.delBtn'),
             danger: true
           }).then(function (confirmed) {
             if (!confirmed) return;
             DARA.services.properties.remove(delId).then(function () {
-              DARA.ui.toast('Property removed from local portfolio.', 'info');
+              DARA.ui.toast(t('admProp.toastDeleted'), 'info');
               loadAndRender();
             });
           });
@@ -137,4 +147,6 @@
       });
     }
   });
+
+  global.addEventListener('dara:lang-changed', renderTable);
 })(window);

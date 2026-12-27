@@ -73,7 +73,7 @@
   color: var(--color-ivory);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid rgba(216, 200, 179, 0.16);
+  border-inline-end: 1px solid rgba(216, 200, 179, 0.16);
   transition: transform var(--transition-smooth);
 }
 
@@ -142,7 +142,7 @@
   padding: 0.72rem 0.85rem;
   font-size: var(--text-sm);
   color: rgba(242, 237, 228, 0.84);
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
   border-radius: var(--radius-xs);
   transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
@@ -161,7 +161,7 @@
 
 .admin-nav-link.is-active {
   background-color: rgba(166, 138, 98, 0.16);
-  border-left-color: var(--color-gold);
+  border-inline-start-color: var(--color-gold);
   color: var(--color-white);
   font-weight: 500;
 }
@@ -361,7 +361,7 @@
 .admin-table {
   width: 100%;
   border-collapse: collapse;
-  text-align: left;
+  text-align: start;
   font-size: var(--text-sm);
 }
 
@@ -548,4 +548,44 @@
   .admin-filter-bar .form-control {
     width: 100%;
   }
+}
+
+/* ==========================================================================
+   Admin Dashboard RTL Layout & Arabic Typography
+   ========================================================================== */
+
+html[dir="rtl"] .admin-sidebar {
+  left: auto;
+  right: 0;
+}
+
+html[dir="rtl"] .admin-main {
+  margin-left: 0;
+  margin-right: 268px;
+}
+
+@media (max-width: 1024px) {
+  html[dir="rtl"] .admin-sidebar {
+    transform: translateX(100%);
+  }
+
+  html[dir="rtl"] .admin-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  html[dir="rtl"] .admin-main {
+    margin-right: 0;
+  }
+}
+
+html[dir="rtl"] .admin-sidebar__brand-tag,
+html[dir="rtl"] .admin-nav-group-label,
+html[dir="rtl"] .kpi-card__label,
+html[dir="rtl"] .admin-table th {
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .admin-sidebar__brand-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0.15em;
 }

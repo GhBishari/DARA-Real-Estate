@@ -303,7 +303,7 @@ h1, h2, h3, h4, h5, h6, p, figure, blockquote {
 
 .form-label .required-mark {
   color: var(--color-danger);
-  margin-left: 2px;
+  margin-inline-start: 2px;
 }
 
 .form-control {
@@ -397,7 +397,7 @@ textarea.form-control {
   padding: 0.9rem 1.15rem;
   background-color: var(--color-ivory-light);
   border: 1px solid var(--color-sand);
-  border-left: 3px solid var(--color-gold);
+  border-inline-start: 3px solid var(--color-gold);
   font-size: var(--text-xs);
   line-height: 1.55;
   color: var(--color-charcoal);
@@ -532,18 +532,18 @@ textarea.form-control {
   padding: 0.95rem 1.15rem;
   background-color: var(--color-charcoal);
   color: var(--color-white);
-  border-left: 3px solid var(--color-gold);
+  border-inline-start: 3px solid var(--color-gold);
   box-shadow: var(--shadow-modal);
   font-size: var(--text-sm);
   animation: toast-in 240ms ease forwards;
 }
 
 .dara-toast--success {
-  border-left-color: #62B588;
+  border-inline-start-color: #62B588;
 }
 
 .dara-toast--error {
-  border-left-color: #D9766F;
+  border-inline-start-color: #D9766F;
 }
 
 @keyframes toast-in {
@@ -613,4 +613,99 @@ textarea.form-control {
   .form-grid--2 {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==========================================================================
+   Language Switcher & Bilingual RTL Support (Arabic / Tajawal)
+   ========================================================================== */
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  border: var(--border-hairline);
+  background-color: var(--color-white);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.lang-switcher__btn {
+  border: none;
+  background: transparent;
+  padding: 0.45rem 0.62rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-charcoal-muted);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  line-height: 1;
+}
+
+.lang-switcher__btn:hover {
+  color: var(--color-charcoal);
+  background-color: var(--color-ivory-light);
+}
+
+.lang-switcher__btn.is-active {
+  background-color: var(--color-charcoal);
+  color: var(--color-white);
+}
+
+.lang-switcher__sep {
+  width: 1px;
+  height: 14px;
+  background-color: var(--color-sand-border);
+  font-size: 0;
+}
+
+.lang-switcher--compact .lang-switcher__btn {
+  padding: 0.4rem 0.5rem;
+}
+
+.bidi-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+html[lang="ar"],
+html[dir="rtl"] {
+  --font-serif: var(--font-arabic);
+  --font-sans: var(--font-arabic);
+}
+
+html[dir="rtl"] body {
+  line-height: 1.75;
+}
+
+html[dir="rtl"] .skip-link {
+  left: auto;
+  right: var(--space-4);
+}
+
+/* Remove stretched letter-spacing on connected Arabic script while keeping Latin wordmark crisp */
+html[dir="rtl"] .eyebrow,
+html[dir="rtl"] .btn,
+html[dir="rtl"] .badge,
+html[dir="rtl"] .form-label,
+html[dir="rtl"] .skip-link {
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .section-heading {
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+html[dir="rtl"] .dara-toast-region {
+  right: auto;
+  left: var(--space-5);
+}
+
+html[dir="rtl"] .lucide-arrow-right,
+html[dir="rtl"] .lucide-chevron-left,
+html[dir="rtl"] .lucide-chevron-right,
+html[dir="rtl"] .lucide-arrow-up-right {
+  transform: scaleX(-1);
 }

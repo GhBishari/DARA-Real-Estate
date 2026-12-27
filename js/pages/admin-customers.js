@@ -12,30 +12,33 @@
     var countEl = document.getElementById('customers-count');
     if (!tbody) return;
 
+    var t = DARA.i18n.t.bind(DARA.i18n);
     var q = (document.getElementById('customers-search').value || '').trim().toLowerCase();
     var filtered = customers.filter(function (c) {
       if (!q) return true;
-      var hay = [c.name, c.email, c.city, c.interest, c.status].join(' ').toLowerCase();
+      var loc = DARA.i18n.localizeCustomer(c);
+      var hay = [c.name, c.email, c.city, c.interest, c.status, loc.name, loc.city, loc.interest].join(' ').toLowerCase();
       return hay.indexOf(q) !== -1;
     });
 
-    if (countEl) countEl.textContent = filtered.length + ' of ' + customers.length + ' client profiles';
+    if (countEl) countEl.textContent = t('cust.count', { shown: filtered.length, total: customers.length });
 
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="6" style="padding:2.5rem;text-align:center;color:var(--color-charcoal-muted);">No client profiles match your search.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="padding:2.5rem;text-align:center;color:var(--color-charcoal-muted);">' + DARA.escapeHtml(t('cust.empty')) + '</td></tr>';
       return;
     }
 
     tbody.innerHTML = filtered.map(function (c) {
+      var loc = DARA.i18n.localizeCustomer(c);
       return (
         '<tr>' +
-          '<td><strong>' + DARA.escapeHtml(c.name) + '</strong><div style="font-size:var(--text-xs);color:var(--color-charcoal-muted);">' + DARA.escapeHtml(c.email) + '</div></td>' +
-          '<td>' + DARA.escapeHtml(c.city) + '</td>' +
-          '<td>' + DARA.escapeHtml(c.interest) + '</td>' +
+          '<td><strong>' + DARA.escapeHtml(loc.name) + '</strong><div class="bidi-ltr" style="font-size:var(--text-xs);color:var(--color-charcoal-muted);">' + DARA.escapeHtml(c.email) + '</div></td>' +
+          '<td>' + DARA.escapeHtml(loc.city) + '</td>' +
+          '<td>' + DARA.escapeHtml(loc.interest) + '</td>' +
           '<td>' + DARA.escapeHtml(c.requestsCount) + '</td>' +
-          '<td><span class="badge ' + DARA.adminShell.statusBadgeClass(c.status) + '">' + DARA.escapeHtml(c.status) + '</span></td>' +
+          '<td><span class="badge ' + DARA.adminShell.statusBadgeClass(c.status) + '">' + DARA.escapeHtml(DARA.i18n.translateStatus(c.status)) + '</span></td>' +
           '<td>' +
-            '<button type="button" class="icon-action-btn" data-view-customer="' + DARA.escapeHtml(c.id) + '" title="View Client Profile" aria-label="View ' + DARA.escapeHtml(c.name) + '">' +
+            '<button type="button" class="icon-action-btn" data-view-customer="' + DARA.escapeHtml(c.id) + '" title="' + DARA.escapeHtml(t('cust.viewTitle')) + '" aria-label="' + DARA.escapeHtml(t('cust.viewTitle') + ' ' + loc.name) + '">' +
               '<i data-lucide="user" aria-hidden="true"></i>' +
             '</button>' +
           '</td>' +
@@ -61,20 +64,25 @@
       var client = customers.find(function (c) { return c.id === id; });
       if (!client) return;
 
+      var t = DARA.i18n.t.bind(DARA.i18n);
+      var loc = DARA.i18n.localizeCustomer(client);
+
       DARA.ui.openModal({
-        eyebrow: 'Client Profile',
-        title: client.name,
+        eyebrow: t('cust.modalEyebrow'),
+        title: loc.name,
         contentHtml:
           '<div style="display:grid;gap:0.85rem;font-size:var(--text-sm);">' +
-            '<div><strong>Email:</strong> ' + DARA.escapeHtml(client.email) + '</div>' +
-            '<div><strong>Telephone:</strong> ' + DARA.escapeHtml(client.phone) + '</div>' +
-            '<div><strong>Primary Region:</strong> ' + DARA.escapeHtml(client.city) + '</div>' +
-            '<div><strong>Portfolio Interest:</strong> ' + DARA.escapeHtml(client.interest) + '</div>' +
-            '<div><strong>Ownership Requests Logged:</strong> ' + DARA.escapeHtml(client.requestsCount) + '</div>' +
-            '<div><strong>Member Since:</strong> ' + DARA.escapeHtml(client.joinedAt) + '</div>' +
-            '<div><strong>Status:</strong> <span class="badge ' + DARA.adminShell.statusBadgeClass(client.status) + '">' + DARA.escapeHtml(client.status) + '</span></div>' +
+            '<div><strong>' + DARA.escapeHtml(t('req.lblEmail')) + '</strong> <span class="bidi-ltr">' + DARA.escapeHtml(client.email) + '</span></div>' +
+            '<div><strong>' + DARA.escapeHtml(t('req.lblPhone')) + '</strong> <span class="bidi-ltr">' + DARA.escapeHtml(client.phone) + '</span></div>' +
+            '<div><strong>' + DARA.escapeHtml(t('cust.lblRegion')) + '</strong> ' + DARA.escapeHtml(loc.city) + '</div>' +
+            '<div><strong>' + DARA.escapeHtml(t('cust.lblInterest')) + '</strong> ' + DARA.escapeHtml(loc.interest) + '</div>' +
+            '<div><strong>' + DARA.escapeHtml(t('cust.lblReqCount')) + '</strong> ' + DARA.escapeHtml(client.requestsCount) + '</div>' +
+            '<div><strong>' + DARA.escapeHtml(t('cust.lblSince')) + '</strong> <span class="bidi-ltr">' + DARA.escapeHtml(client.joinedAt) + '</span></div>' +
+            '<div><strong>' + DARA.escapeHtml(t('req.lblStatus')) + '</strong> <span class="badge ' + DARA.adminShell.statusBadgeClass(client.status) + '">' + DARA.escapeHtml(DARA.i18n.translateStatus(client.status)) + '</span></div>' +
           '</div>'
       });
     });
   });
+
+  global.addEventListener('dara:lang-changed', render);
 })(window);

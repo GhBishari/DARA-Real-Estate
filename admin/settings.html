@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
   <title>Settings — DARA Private Office</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -17,6 +18,8 @@
   <script defer src="../js/config/app-config.js"></script>
   <script defer src="../js/data/properties-data.js"></script>
   <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/i18n/ar-data.js"></script>
+  <script defer src="../js/i18n/translations.js"></script>
   <script defer src="../js/services/storage-service.js"></script>
   <script defer src="../js/services/data-service.js"></script>
   <script defer src="../js/components/icons.js"></script>
@@ -24,7 +27,7 @@
   <script defer src="../js/components/admin-shell.js"></script>
   <script defer src="../js/pages/admin-settings.js"></script>
 </head>
-<body class="admin-body" data-root=".." data-admin-page="settings" data-admin-title="Settings">
+<body class="admin-body" data-root=".." data-admin-page="settings" data-title-key="title.adminSettings">
   <div class="admin-shell" id="admin-app">
     <div class="admin-main">
       <header id="admin-topbar"></header>
@@ -35,49 +38,49 @@
         <div class="admin-grid-2">
           <section class="admin-panel">
             <div class="admin-panel__header">
-              <h2 class="admin-panel__title">Brand &amp; Advisory Preferences</h2>
+              <h2 class="admin-panel__title" data-i18n="set.prefsTitle">Brand &amp; Advisory Preferences</h2>
             </div>
             <div class="admin-panel__body">
               <form id="admin-settings-form">
                 <div class="form-grid">
                   <div class="form-grid form-grid--2">
                     <div class="form-field">
-                      <label class="form-label" for="set-agency">Business Name</label>
+                      <label class="form-label" for="set-agency" data-i18n="set.agencyName">Business Name</label>
                       <input class="form-control" id="set-agency" name="agencyName" type="text">
                     </div>
                     <div class="form-field">
-                      <label class="form-label" for="set-tagline">Brand Tagline</label>
+                      <label class="form-label" for="set-tagline" data-i18n="set.tagline">Brand Tagline</label>
                       <input class="form-control" id="set-tagline" name="tagline" type="text">
                     </div>
                   </div>
 
                   <div class="form-grid form-grid--2">
                     <div class="form-field">
-                      <label class="form-label" for="set-email">Advisory Email</label>
+                      <label class="form-label" for="set-email" data-i18n="set.email">Advisory Email</label>
                       <input class="form-control" id="set-email" name="advisoryEmail" type="email">
                     </div>
                     <div class="form-field">
-                      <label class="form-label" for="set-phone">Advisory Telephone</label>
+                      <label class="form-label" for="set-phone" data-i18n="set.phone">Advisory Telephone</label>
                       <input class="form-control" id="set-phone" name="advisoryPhone" type="text">
                     </div>
                   </div>
 
                   <div class="form-field">
-                    <label class="form-label" for="set-address">Office Address</label>
+                    <label class="form-label" for="set-address" data-i18n="set.address">Office Address</label>
                     <input class="form-control" id="set-address" name="officeLocation" type="text">
                   </div>
 
                   <div class="form-field">
-                    <label class="form-label" for="set-currency">Display Currency</label>
+                    <label class="form-label" for="set-currency" data-i18n="set.currency">Display Currency</label>
                     <select class="form-control" id="set-currency" name="defaultCurrency">
-                      <option value="USD">USD ($)</option>
+                      <option value="USD" data-i18n="set.currencyUsd">USD ($)</option>
                     </select>
                   </div>
 
                   <div>
                     <button type="submit" class="btn btn--primary">
                       <i data-lucide="save" aria-hidden="true"></i>
-                      <span>Save Preferences</span>
+                      <span data-i18n="set.saveBtn">Save Preferences</span>
                     </button>
                   </div>
                 </div>
@@ -88,32 +91,32 @@
           <aside style="display:flex;flex-direction:column;gap:1.25rem;">
             <section class="admin-panel">
               <div class="admin-panel__header">
-                <h2 class="admin-panel__title">Workspace Environment</h2>
+                <h2 class="admin-panel__title" data-i18n="set.envTitle">Workspace Environment</h2>
               </div>
               <div class="admin-panel__body" style="display:grid;gap:0.85rem;font-size:var(--text-sm);">
-                <div><strong>Storage Mode:</strong> <code>Browser Local Storage</code></div>
-                <p style="color:var(--color-charcoal-muted);line-height:1.65;">
+                <div data-i18n-html="set.storageMode"><strong>Storage Mode:</strong> <code>Browser Local Storage</code></div>
+                <p style="color:var(--color-charcoal-muted);line-height:1.65;" data-i18n-html="set.envDesc">
                   Portfolio listings, client inquiries, and preferences are managed client-side through <code>DARA.services</code> in your browser without a connected remote server or external database.
                 </p>
                 <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
-                  <span class="badge badge--ivory">Client-Side Storage: Active</span>
-                  <span class="badge badge--ivory">Form Validation: Active</span>
-                  <span class="badge badge--warning">Remote Server: Not Connected</span>
+                  <span class="badge badge--ivory" data-i18n="set.badgeStorage">Client-Side Storage: Active</span>
+                  <span class="badge badge--ivory" data-i18n="set.badgeValidation">Form Validation: Active</span>
+                  <span class="badge badge--warning" data-i18n="set.badgeServer">Remote Server: Not Connected</span>
                 </div>
               </div>
             </section>
 
             <section class="admin-panel">
               <div class="admin-panel__header">
-                <h2 class="admin-panel__title">Restore Default Portfolio Data</h2>
+                <h2 class="admin-panel__title" data-i18n="set.resetTitle">Restore Default Portfolio Data</h2>
               </div>
               <div class="admin-panel__body">
-                <p style="font-size:var(--text-sm);color:var(--color-charcoal-muted);margin-bottom:1rem;line-height:1.6;">
+                <p style="font-size:var(--text-sm);color:var(--color-charcoal-muted);margin-bottom:1rem;line-height:1.6;" data-i18n="set.resetDesc">
                   Restore all portfolio listings, ownership requests, categories, and inquiries back to their initial catalog defaults.
                 </p>
                 <button type="button" class="btn btn--danger btn--sm" id="btn-reset-demo-data">
                   <i data-lucide="rotate-ccw" aria-hidden="true"></i>
-                  <span>Restore Default Data</span>
+                  <span data-i18n="set.resetBtn">Restore Default Data</span>
                 </button>
               </div>
             </section>

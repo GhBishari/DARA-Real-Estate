@@ -87,7 +87,7 @@
             (options.eyebrow ? '<span class="eyebrow">' + DARA.escapeHtml(options.eyebrow) + '</span>' : '') +
             '<h2 class="dara-modal__title" id="dara-modal-title">' + DARA.escapeHtml(options.title || '') + '</h2>' +
           '</div>' +
-          '<button type="button" class="dara-modal__close" aria-label="Close dialog">' +
+          '<button type="button" class="dara-modal__close" aria-label="' + DARA.escapeHtml(DARA.i18n ? DARA.i18n.t('a11y.closeDialog') : 'Close dialog') + '">' +
             '<i data-lucide="x"></i>' +
           '</button>' +
         '</div>' +
@@ -142,23 +142,24 @@
           resolve(result);
         }
 
+        var t = DARA.i18n ? DARA.i18n.t.bind(DARA.i18n) : function (k) { return k; };
         var btnClass = options.danger ? 'btn--danger' : 'btn--primary';
         var html =
           '<p style="color: var(--color-charcoal-muted); line-height: 1.65;">' +
-            DARA.escapeHtml(options.message || 'Are you sure you want to proceed?') +
+            DARA.escapeHtml(options.message || '') +
           '</p>' +
           '<div class="dara-modal__actions">' +
             '<button type="button" class="btn btn--outline btn--sm" data-confirm-cancel>' +
-              DARA.escapeHtml(options.cancelLabel || 'Cancel') +
+              DARA.escapeHtml(options.cancelLabel || t('modal.cancel')) +
             '</button>' +
             '<button type="button" class="btn ' + btnClass + ' btn--sm" data-confirm-ok>' +
-              DARA.escapeHtml(options.confirmLabel || 'Confirm') +
+              DARA.escapeHtml(options.confirmLabel || t('modal.confirmBtn')) +
             '</button>' +
           '</div>';
 
         var instance = DARA.ui.openModal({
-          eyebrow: options.eyebrow || 'Confirmation Required',
-          title: options.title || 'Confirm Action',
+          eyebrow: options.eyebrow || t('modal.confirmEyebrow'),
+          title: options.title || t('modal.confirmTitle'),
           contentHtml: html,
           maxWidth: '460px',
           onClose: function () {

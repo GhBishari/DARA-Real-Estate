@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
   <meta name="description" content="DARA Real Estate Private Office — Portfolio &amp; Advisory Management Portal.">
   <title>Private Office Sign In — DARA Real Estate</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -17,12 +18,16 @@
 
   <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script defer src="../js/config/app-config.js"></script>
+  <script defer src="../js/data/properties-data.js"></script>
+  <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/i18n/ar-data.js"></script>
+  <script defer src="../js/i18n/translations.js"></script>
   <script defer src="../js/services/storage-service.js"></script>
   <script defer src="../js/components/icons.js"></script>
   <script defer src="../js/components/ui-feedback.js"></script>
   <script defer src="../js/pages/admin-login.js"></script>
 </head>
-<body class="admin-body" data-root="..">
+<body class="admin-body" data-root=".." data-title-key="title.adminLogin">
   <main class="admin-login-shell">
     <section class="admin-login-visual" aria-label="DARA Brand Presentation">
       <img class="admin-login-visual__bg" src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1400&q=80" alt="Contemporary architectural residence exterior" data-fallback-type="Villas">
@@ -35,18 +40,18 @@
             <line x1="9" y1="27" x2="27" y2="27" stroke="currentColor" stroke-width="1.5"/>
           </svg>
           <span class="brand-logo__text">
-            <span class="brand-logo__name" style="color:var(--color-white);">DARA</span>
-            <span class="brand-logo__sub" style="color:var(--color-sand);">Portfolio Management</span>
+            <span class="brand-logo__name" style="color:var(--color-white);" data-i18n="brand.name">DARA</span>
+            <span class="brand-logo__sub" style="color:var(--color-sand);" data-i18n="brand.portfolioMgmt">Portfolio Management</span>
           </span>
         </a>
       </div>
 
       <div class="admin-login-visual__inner" style="max-width:460px;">
-        <span class="eyebrow eyebrow--light">DARA Private Office</span>
-        <h1 style="font-family:var(--font-serif);font-size:clamp(2.1rem,3.5vw,3rem);font-weight:500;line-height:1.12;margin-top:0.75rem;margin-bottom:1rem;">
+        <span class="eyebrow eyebrow--light" data-i18n="login.eyebrow">DARA Private Office</span>
+        <h1 style="font-family:var(--font-serif);font-size:clamp(2.1rem,3.5vw,3rem);font-weight:500;line-height:1.12;margin-top:0.75rem;margin-bottom:1rem;" data-i18n="login.headline">
           Private Portfolio &amp; Advisory Workspace.
         </h1>
-        <p style="color:rgba(242,237,228,0.84);font-size:var(--text-sm);line-height:1.7;">
+        <p style="color:rgba(242,237,228,0.84);font-size:var(--text-sm);line-height:1.7;" data-i18n="login.desc">
           Manage DARA Real Estate's curated listings, ownership dossier requests, client inquiries, and property categories.
         </p>
       </div>
@@ -54,12 +59,15 @@
 
     <section class="admin-login-panel" aria-labelledby="login-heading">
       <div class="admin-login-card">
-        <span class="eyebrow" style="margin-bottom:0.5rem;">Advisory Portal</span>
-        <h2 id="login-heading" style="font-family:var(--font-serif);font-size:2rem;font-weight:500;margin-bottom:1rem;">Workspace Sign In</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.5rem;">
+          <span class="eyebrow" data-i18n="login.cardEyebrow">Advisory Portal</span>
+          <div id="login-lang-switcher"></div>
+        </div>
+        <h2 id="login-heading" style="font-family:var(--font-serif);font-size:2rem;font-weight:500;margin-bottom:1rem;" data-i18n="login.cardTitle">Workspace Sign In</h2>
 
         <div class="demo-notice" style="margin-bottom:1.25rem;">
           <i data-lucide="shield-alert" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--color-gold-accessible);"></i>
-          <div>
+          <div data-i18n-html="login.notice">
             <strong>Client-Side Access Notice:</strong> This portal runs locally in your browser without a remote authentication server or active security session. Enter any valid email format and a 4+ character passcode to verify sign-in validation, or continue directly to the workspace.
           </div>
         </div>
@@ -69,31 +77,31 @@
         <form id="admin-login-form" novalidate>
           <div class="form-grid">
             <div class="form-field">
-              <label class="form-label" for="login-email">Advisor Email</label>
+              <label class="form-label" for="login-email" data-i18n="login.emailLabel">Advisor Email</label>
               <input class="form-control" id="login-email" name="email" type="email" autocomplete="off" placeholder="advisor@dara-realestate.example">
               <span class="form-error" data-error-for="email"></span>
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="login-passcode">Passcode</label>
-              <input class="form-control" id="login-passcode" name="passcode" type="password" autocomplete="off" placeholder="Enter 4 or more characters">
+              <label class="form-label" for="login-passcode" data-i18n="login.passcodeLabel">Passcode</label>
+              <input class="form-control" id="login-passcode" name="passcode" type="password" autocomplete="off" data-i18n-placeholder="login.passcodePh" placeholder="Enter 4 or more characters">
               <span class="form-error" data-error-for="passcode"></span>
             </div>
 
             <button type="submit" class="btn btn--primary btn--lg btn--block">
-              <span>Sign In to Workspace</span>
+              <span data-i18n="login.submitBtn">Sign In to Workspace</span>
               <i data-lucide="arrow-right" aria-hidden="true"></i>
             </button>
 
             <button type="button" class="btn btn--outline btn--block" id="quick-demo-login">
-              <span>Continue Directly to Workspace</span>
+              <span data-i18n="login.skipBtn">Continue Directly to Workspace</span>
             </button>
           </div>
         </form>
 
         <div style="margin-top:1.5rem;padding-top:1.1rem;border-top:var(--border-hairline);display:flex;justify-content:space-between;align-items:center;font-size:var(--text-xs);">
-          <a href="../index.html" style="color:var(--color-gold-accessible);font-weight:600;letter-spacing:0.06em;text-transform:uppercase;">&larr; Return to Public Website</a>
-          <span style="color:var(--color-charcoal-muted);">DARA Private Office</span>
+          <a href="../index.html" style="color:var(--color-gold-accessible);font-weight:600;letter-spacing:0.06em;text-transform:uppercase;" data-i18n="login.backPublic">&larr; Return to Public Website</a>
+          <span style="color:var(--color-charcoal-muted);" data-i18n="login.eyebrow">DARA Private Office</span>
         </div>
       </div>
     </section>

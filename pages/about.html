@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
   <meta name="description" content="Learn about DARA Real Estate — our architectural philosophy, vision, mission, and core values.">
   <title>About DARA — DARA Real Estate</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -18,23 +19,25 @@
   <script defer src="../js/config/app-config.js"></script>
   <script defer src="../js/data/properties-data.js"></script>
   <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/i18n/ar-data.js"></script>
+  <script defer src="../js/i18n/translations.js"></script>
   <script defer src="../js/services/storage-service.js"></script>
   <script defer src="../js/services/data-service.js"></script>
   <script defer src="../js/components/icons.js"></script>
   <script defer src="../js/components/ui-feedback.js"></script>
   <script defer src="../js/components/public-shell.js"></script>
 </head>
-<body data-root=".." data-page="about">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+<body data-root=".." data-page="about" data-title-key="title.about">
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skip">Skip to main content</a>
 
   <header id="site-header"></header>
 
   <main id="main-content">
     <section class="page-banner">
       <div class="container">
-        <span class="eyebrow">Our Story &amp; Stewardship</span>
-        <h1 class="page-banner__title">Architecture Selected for Enduring Ownership.</h1>
-        <p class="page-banner__desc">
+        <span class="eyebrow" data-i18n="about.eyebrow">Our Story &amp; Stewardship</span>
+        <h1 class="page-banner__title" data-i18n="about.bannerTitle">Architecture Selected for Enduring Ownership.</h1>
+        <p class="page-banner__desc" data-i18n="about.bannerDesc">
           DARA Real Estate is built on quiet conviction: every home, commercial building, and parcel of land deserves thoughtful curation and honest advisory guidance.
         </p>
       </div>
@@ -45,17 +48,17 @@
       <div class="container">
         <div class="editorial-split">
           <div class="editorial-split__body">
-            <span class="eyebrow">Company Introduction</span>
-            <h2 class="section-heading">Find Your Place with Clarity and Confidence.</h2>
-            <p style="color:var(--color-charcoal-muted);line-height:1.8;">
+            <span class="eyebrow" data-i18n="about.introEyebrow">Company Introduction</span>
+            <h2 class="section-heading" data-i18n="about.introTitle">Find Your Place with Clarity and Confidence.</h2>
+            <p style="color:var(--color-charcoal-muted);line-height:1.8;" data-i18n-html="about.introP1">
               In Arabic and heritage architectural traditions, <em>Dar</em> signifies home, sanctuary, and hospitality. DARA Real Estate carries that essence forward into contemporary residential and investment brokerage.
             </p>
-            <p style="color:var(--color-charcoal-muted);line-height:1.8;">
+            <p style="color:var(--color-charcoal-muted);line-height:1.8;" data-i18n="about.introP2">
               Rather than listing thousands of undifferentiated properties, our team focuses on discerning architectural assets across four pillars: Private Villas, Urban Apartments, Prime Development Land, and Grade-A Commercial spaces.
             </p>
             <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.5rem;">
-              <a href="properties.html" class="btn btn--primary">Explore Portfolio</a>
-              <a href="contact.html" class="btn btn--outline">Speak With Advisory</a>
+              <a href="properties.html" class="btn btn--primary" data-i18n="about.exploreBtn">Explore Portfolio</a>
+              <a href="contact.html" class="btn btn--outline" data-i18n="about.speakBtn">Speak With Advisory</a>
             </div>
           </div>
           <div class="editorial-split__media">
@@ -70,24 +73,24 @@
       <div class="container">
         <div class="section-header">
           <div class="section-header__copy">
-            <span class="eyebrow">Direction</span>
-            <h2 class="section-heading" id="vision-mission-heading">Vision &amp; Mission</h2>
+            <span class="eyebrow" data-i18n="about.dirEyebrow">Direction</span>
+            <h2 class="section-heading" id="vision-mission-heading" data-i18n="about.vmTitle">Vision &amp; Mission</h2>
           </div>
         </div>
 
         <div class="values-grid">
           <article class="pillar-card" style="padding:2.25rem;">
-            <span class="eyebrow">Our Vision</span>
-            <h3 class="pillar-card__title" style="font-size:1.75rem;">Redefining Trust in Architectural Real Estate</h3>
-            <p class="pillar-card__text" style="font-size:1rem;">
+            <span class="eyebrow" data-i18n="about.visionEyebrow">Our Vision</span>
+            <h3 class="pillar-card__title" style="font-size:1.75rem;" data-i18n="about.visionTitle">Redefining Trust in Architectural Real Estate</h3>
+            <p class="pillar-card__text" style="font-size:1rem;" data-i18n="about.visionText">
               To become the benchmark private real estate platform where discerning buyers, families, and institutional investors discover spaces defined by architectural permanence, clear provenance, and effortless stewardship.
             </p>
           </article>
 
           <article class="pillar-card" style="padding:2.25rem;">
-            <span class="eyebrow">Our Mission</span>
-            <h3 class="pillar-card__title" style="font-size:1.75rem;">Elevated Advisory Without Noise</h3>
-            <p class="pillar-card__text" style="font-size:1rem;">
+            <span class="eyebrow" data-i18n="about.missionEyebrow">Our Mission</span>
+            <h3 class="pillar-card__title" style="font-size:1.75rem;" data-i18n="about.missionTitle">Elevated Advisory Without Noise</h3>
+            <p class="pillar-card__text" style="font-size:1rem;" data-i18n="about.missionText">
               To pair calm, editorial digital presentation with structured technical due diligence—guiding clients from initial exploration to property ownership with clarity, discretion, and respect for their time.
             </p>
           </article>
@@ -100,34 +103,34 @@
       <div class="container">
         <div class="section-header">
           <div class="section-header__copy">
-            <span class="eyebrow">Guiding Principles</span>
-            <h2 class="section-heading" id="core-values-heading">Core Values</h2>
+            <span class="eyebrow" data-i18n="about.valuesEyebrow">Guiding Principles</span>
+            <h2 class="section-heading" id="core-values-heading" data-i18n="about.valuesTitle">Core Values</h2>
           </div>
         </div>
 
         <div class="pillars-grid">
           <article class="pillar-card">
             <span class="pillar-card__num">01</span>
-            <h3 class="pillar-card__title">Integrity First</h3>
-            <p class="pillar-card__text">Transparent valuation, accurate floor areas, and direct communication at every stage of property review.</p>
+            <h3 class="pillar-card__title" data-i18n="about.val1Title">Integrity First</h3>
+            <p class="pillar-card__text" data-i18n="about.val1Text">Transparent valuation, accurate floor areas, and direct communication at every stage of property review.</p>
           </article>
 
           <article class="pillar-card">
             <span class="pillar-card__num">02</span>
-            <h3 class="pillar-card__title">Architectural Merit</h3>
-            <p class="pillar-card__text">We champion daylight, material honesty, and thoughtful siting over fleeting trends.</p>
+            <h3 class="pillar-card__title" data-i18n="about.val2Title">Architectural Merit</h3>
+            <p class="pillar-card__text" data-i18n="about.val2Text">We champion daylight, material honesty, and thoughtful siting over fleeting trends.</p>
           </article>
 
           <article class="pillar-card">
             <span class="pillar-card__num">03</span>
-            <h3 class="pillar-card__title">Client Discretion</h3>
-            <p class="pillar-card__text">Private tours and ownership requests are handled quietly with bespoke individual attention.</p>
+            <h3 class="pillar-card__title" data-i18n="about.val3Title">Client Discretion</h3>
+            <p class="pillar-card__text" data-i18n="about.val3Text">Private tours and ownership requests are handled quietly with bespoke individual attention.</p>
           </article>
 
           <article class="pillar-card">
             <span class="pillar-card__num">04</span>
-            <h3 class="pillar-card__title">Generational Lens</h3>
-            <p class="pillar-card__text">Every acquisition is evaluated for enduring livability and multi-decade capital resilience.</p>
+            <h3 class="pillar-card__title" data-i18n="about.val4Title">Generational Lens</h3>
+            <p class="pillar-card__text" data-i18n="about.val4Text">Every acquisition is evaluated for enduring livability and multi-decade capital resilience.</p>
           </article>
         </div>
       </div>
@@ -142,16 +145,16 @@
           </div>
 
           <div class="editorial-split__body">
-            <span class="eyebrow">Client Experience</span>
-            <h2 class="section-heading" id="why-choose-about-heading">Why Customers Choose DARA</h2>
+            <span class="eyebrow" data-i18n="about.clientEyebrow">Client Experience</span>
+            <h2 class="section-heading" id="why-choose-about-heading" data-i18n="about.whyTitle">Why Customers Choose DARA</h2>
             <ul class="amenities-list" style="grid-template-columns:1fr;gap:1rem;">
-              <li class="amenities-list__item"><i data-lucide="check" aria-hidden="true"></i><span><strong>Curated Quality:</strong> Only verified, architecturally distinct listings enter our showcase.</span></li>
-              <li class="amenities-list__item"><i data-lucide="check" aria-hidden="true"></i><span><strong>Complete Technical Specifications:</strong> Plot size, zoning, orientation, and utilities presented upfront.</span></li>
-              <li class="amenities-list__item"><i data-lucide="check" aria-hidden="true"></i><span><strong>Streamlined Ownership Pathway:</strong> Direct digital dossier inquiries and structured advisor follow-up.</span></li>
-              <li class="amenities-list__item"><i data-lucide="check" aria-hidden="true"></i><span><strong>Cross-Sector Expertise:</strong> Residential sanctuaries alongside land and commercial investment opportunities.</span></li>
+              <li class="amenities-list__item"><i data-lucide="check" aria-hidden="true"></i><span data-i18n-html="about.why1"><strong>Curated Quality:</strong> Only verified, architecturally distinct listings enter our showcase.</span></li>
+              <li class="amenities-list__item"><i data-lucide="check" aria-hidden="true"></i><span data-i18n-html="about.why2"><strong>Complete Technical Specifications:</strong> Plot size, zoning, orientation, and utilities presented upfront.</span></li>
+              <li class="amenities-list__item"><i data-lucide="check" aria-hidden="true"></i><span data-i18n-html="about.why3"><strong>Streamlined Ownership Pathway:</strong> Direct digital dossier inquiries and structured advisor follow-up.</span></li>
+              <li class="amenities-list__item"><i data-lucide="check" aria-hidden="true"></i><span data-i18n-html="about.why4"><strong>Cross-Sector Expertise:</strong> Residential sanctuaries alongside land and commercial investment opportunities.</span></li>
             </ul>
             <div style="margin-top:0.5rem;">
-              <a href="contact.html" class="btn btn--primary">Arrange a Consultation</a>
+              <a href="contact.html" class="btn btn--primary" data-i18n="about.consultBtn">Arrange a Consultation</a>
             </div>
           </div>
         </div>

@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
   <title>Ownership Requests — DARA Private Office</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -17,6 +18,8 @@
   <script defer src="../js/config/app-config.js"></script>
   <script defer src="../js/data/properties-data.js"></script>
   <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/i18n/ar-data.js"></script>
+  <script defer src="../js/i18n/translations.js"></script>
   <script defer src="../js/services/storage-service.js"></script>
   <script defer src="../js/services/data-service.js"></script>
   <script defer src="../js/components/icons.js"></script>
@@ -24,7 +27,7 @@
   <script defer src="../js/components/admin-shell.js"></script>
   <script defer src="../js/pages/admin-requests.js"></script>
 </head>
-<body class="admin-body" data-root=".." data-admin-page="requests" data-admin-title="Ownership Requests">
+<body class="admin-body" data-root=".." data-admin-page="requests" data-title-key="title.adminRequests">
   <div class="admin-shell" id="admin-app">
     <div class="admin-main">
       <header id="admin-topbar"></header>
@@ -35,22 +38,22 @@
         <section class="admin-panel" aria-label="Ownership Requests Table">
           <div class="admin-panel__header">
             <div>
-              <h2 class="admin-panel__title">Client Ownership Requests</h2>
-              <p class="form-help" id="requests-count">Loading requests...</p>
+              <h2 class="admin-panel__title" data-i18n="req.panelTitle">Client Ownership Requests</h2>
+              <p class="form-help" id="requests-count" data-i18n="req.loading">Loading requests...</p>
             </div>
           </div>
 
           <div class="admin-filter-bar">
-            <label class="sr-only" for="requests-search">Search ownership requests</label>
-            <input class="form-control" id="requests-search" type="search" placeholder="Search customer, property, or ref...">
+            <label class="sr-only" for="requests-search" data-i18n="req.searchPh">Search ownership requests</label>
+            <input class="form-control" id="requests-search" type="search" data-i18n-placeholder="req.searchPh" placeholder="Search customer, property, or ref...">
 
-            <label class="sr-only" for="requests-status-filter">Filter by request status</label>
+            <label class="sr-only" for="requests-status-filter" data-i18n="req.thStatus">Filter by request status</label>
             <select class="form-control" id="requests-status-filter">
-              <option value="">All Statuses</option>
-              <option value="New">New</option>
-              <option value="Under Review">Under Review</option>
-              <option value="Approved">Approved</option>
-              <option value="Rejected">Rejected</option>
+              <option value="" data-i18n="req.allStatuses">All Statuses</option>
+              <option value="New" data-i18n="status.New">New</option>
+              <option value="Under Review" data-i18n="status.Under Review">Under Review</option>
+              <option value="Approved" data-i18n="status.Approved">Approved</option>
+              <option value="Rejected" data-i18n="status.Rejected">Rejected</option>
             </select>
           </div>
 
@@ -58,12 +61,12 @@
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>Reference</th>
-                  <th>Customer Name</th>
-                  <th>Requested Property</th>
-                  <th>Submission Date</th>
-                  <th>Status</th>
-                  <th>Update Status / Dossier</th>
+                  <th data-i18n="req.thRef">Reference</th>
+                  <th data-i18n="req.thCustomer">Customer Name</th>
+                  <th data-i18n="req.thProperty">Requested Property</th>
+                  <th data-i18n="req.thDate">Submission Date</th>
+                  <th data-i18n="req.thStatus">Status</th>
+                  <th data-i18n="req.thActions">Update Status / Dossier</th>
                 </tr>
               </thead>
               <tbody id="requests-tbody"></tbody>

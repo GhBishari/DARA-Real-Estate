@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
   <title>Edit Property — DARA Private Office</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -17,6 +18,8 @@
   <script defer src="../js/config/app-config.js"></script>
   <script defer src="../js/data/properties-data.js"></script>
   <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/i18n/ar-data.js"></script>
+  <script defer src="../js/i18n/translations.js"></script>
   <script defer src="../js/services/storage-service.js"></script>
   <script defer src="../js/services/data-service.js"></script>
   <script defer src="../js/components/icons.js"></script>
@@ -24,7 +27,7 @@
   <script defer src="../js/components/admin-shell.js"></script>
   <script defer src="../js/pages/admin-property-form.js"></script>
 </head>
-<body class="admin-body" data-root=".." data-admin-page="edit-property" data-admin-title="Edit Property">
+<body class="admin-body" data-root=".." data-admin-page="edit-property" data-title-key="title.adminEditProperty">
   <div class="admin-shell" id="admin-app">
     <div class="admin-main">
       <header id="admin-topbar"></header>
@@ -34,7 +37,7 @@
 
         <section class="admin-panel" id="edit-property-selector-wrap" style="display:none;">
           <div class="admin-panel__body" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
-            <label class="form-label" for="edit-property-selector">Select Listing to Edit:</label>
+            <label class="form-label" for="edit-property-selector" data-i18n="propForm.selectLabel">Select Listing to Edit:</label>
             <select class="form-control" id="edit-property-selector" style="max-width:440px;"></select>
           </div>
         </section>
@@ -43,56 +46,56 @@
           <div class="property-form-layout">
             <section class="admin-panel">
               <div class="admin-panel__header">
-                <h2 class="admin-panel__title">Update Listing Details</h2>
-                <a href="properties.html" class="btn btn--outline btn--sm">Back to Properties</a>
+                <h2 class="admin-panel__title" data-i18n="propForm.editTitle">Update Listing Details</h2>
+                <a href="properties.html" class="btn btn--outline btn--sm" data-i18n="propForm.backBtn">Back to Properties</a>
               </div>
               <div class="admin-panel__body">
                 <div class="form-grid">
                   <div class="form-field">
-                    <label class="form-label" for="prop-title">Property Title <span class="required-mark">*</span></label>
+                    <label class="form-label" for="prop-title"><span data-i18n="propForm.fieldTitle">Property Title</span> <span class="required-mark">*</span></label>
                     <input class="form-control" id="prop-title" name="title" type="text" required>
                     <span class="form-error" data-error-for="title"></span>
                   </div>
 
                   <div class="form-grid form-grid--2">
                     <div class="form-field">
-                      <label class="form-label" for="prop-type">Category <span class="required-mark">*</span></label>
+                      <label class="form-label" for="prop-type"><span data-i18n="propForm.fieldCategory">Category</span> <span class="required-mark">*</span></label>
                       <select class="form-control" id="prop-type" name="type">
-                        <option value="Villas">Villas</option>
-                        <option value="Apartments">Apartments</option>
-                        <option value="Land">Land</option>
-                        <option value="Commercial">Commercial</option>
+                        <option value="Villas" data-i18n="type.Villas">Villas</option>
+                        <option value="Apartments" data-i18n="type.Apartments">Apartments</option>
+                        <option value="Land" data-i18n="type.Land">Land</option>
+                        <option value="Commercial" data-i18n="type.Commercial">Commercial</option>
                       </select>
                     </div>
                     <div class="form-field">
-                      <label class="form-label" for="prop-status">Publication Status</label>
+                      <label class="form-label" for="prop-status" data-i18n="propForm.fieldStatus">Publication Status</label>
                       <select class="form-control" id="prop-status" name="status">
-                        <option value="Published">Published</option>
-                        <option value="Draft">Draft</option>
+                        <option value="Published" data-i18n="status.Published">Published</option>
+                        <option value="Draft" data-i18n="status.Draft">Draft</option>
                       </select>
                     </div>
                   </div>
 
                   <div class="form-grid form-grid--2">
                     <div class="form-field">
-                      <label class="form-label" for="prop-location">District / Location <span class="required-mark">*</span></label>
+                      <label class="form-label" for="prop-location"><span data-i18n="propForm.fieldLocation">District / Location</span> <span class="required-mark">*</span></label>
                       <input class="form-control" id="prop-location" name="location" type="text" required>
                       <span class="form-error" data-error-for="location"></span>
                     </div>
                     <div class="form-field">
-                      <label class="form-label" for="prop-city">City / Enclave</label>
+                      <label class="form-label" for="prop-city" data-i18n="propForm.fieldCity">City / Enclave</label>
                       <input class="form-control" id="prop-city" name="city" type="text">
                     </div>
                   </div>
 
                   <div class="form-grid form-grid--2">
                     <div class="form-field">
-                      <label class="form-label" for="prop-price">Asking Valuation (USD) <span class="required-mark">*</span></label>
+                      <label class="form-label" for="prop-price"><span data-i18n="propForm.fieldPrice">Asking Valuation (USD)</span> <span class="required-mark">*</span></label>
                       <input class="form-control" id="prop-price" name="price" type="number" min="1" step="1000" required>
                       <span class="form-error" data-error-for="price"></span>
                     </div>
                     <div class="form-field">
-                      <label class="form-label" for="prop-area">Area (m&sup2;) <span class="required-mark">*</span></label>
+                      <label class="form-label" for="prop-area"><span data-i18n="propForm.fieldArea">Area (m&sup2;)</span> <span class="required-mark">*</span></label>
                       <input class="form-control" id="prop-area" name="area" type="number" min="1" required>
                       <span class="form-error" data-error-for="area"></span>
                     </div>
@@ -100,45 +103,45 @@
 
                   <div class="form-grid form-grid--2">
                     <div class="form-field">
-                      <label class="form-label" for="prop-bedrooms">Bedrooms (blank if N/A)</label>
+                      <label class="form-label" for="prop-bedrooms" data-i18n="propForm.fieldBedroomsEdit">Bedrooms (blank if N/A)</label>
                       <input class="form-control" id="prop-bedrooms" name="bedrooms" type="number" min="0">
                     </div>
                     <div class="form-field">
-                      <label class="form-label" for="prop-bathrooms">Bathrooms (blank if N/A)</label>
+                      <label class="form-label" for="prop-bathrooms" data-i18n="propForm.fieldBathroomsEdit">Bathrooms (blank if N/A)</label>
                       <input class="form-control" id="prop-bathrooms" name="bathrooms" type="number" min="0">
                     </div>
                   </div>
 
                   <div class="form-grid form-grid--2">
                     <div class="form-field">
-                      <label class="form-label" for="prop-ref">Reference Number</label>
+                      <label class="form-label" for="prop-ref" data-i18n="propForm.fieldRefEdit">Reference Number</label>
                       <input class="form-control" id="prop-ref" name="referenceNumber" type="text">
                     </div>
                     <div class="form-field">
-                      <label class="form-label" for="prop-year">Year Built</label>
+                      <label class="form-label" for="prop-year" data-i18n="propForm.fieldYear">Year Built</label>
                       <input class="form-control" id="prop-year" name="yearBuilt" type="number" min="1900" max="2035">
                     </div>
                   </div>
 
                   <div class="form-field">
-                    <label class="form-label" for="prop-summary">Short Editorial Summary</label>
+                    <label class="form-label" for="prop-summary" data-i18n="propForm.fieldSummary">Short Editorial Summary</label>
                     <input class="form-control" id="prop-summary" name="summary" type="text">
                   </div>
 
                   <div class="form-field">
-                    <label class="form-label" for="prop-description">Full Architectural Narrative <span class="required-mark">*</span></label>
+                    <label class="form-label" for="prop-description"><span data-i18n="propForm.fieldDesc">Full Architectural Narrative</span> <span class="required-mark">*</span></label>
                     <textarea class="form-control" id="prop-description" name="description" rows="4" required></textarea>
                     <span class="form-error" data-error-for="description"></span>
                   </div>
 
                   <div class="form-field">
-                    <label class="form-label" for="prop-amenities">Amenities (comma-separated)</label>
+                    <label class="form-label" for="prop-amenities" data-i18n="propForm.fieldAmenities">Amenities (comma-separated)</label>
                     <input class="form-control" id="prop-amenities" name="amenities" type="text">
                   </div>
 
                   <label style="display:flex;align-items:center;gap:0.6rem;font-size:var(--text-sm);cursor:pointer;">
                     <input type="checkbox" name="featured">
-                    <span>Highlight as Featured Property on Home Page</span>
+                    <span data-i18n="propForm.featuredCheck">Highlight as Featured Property on Home Page</span>
                   </label>
                 </div>
               </div>
@@ -146,20 +149,20 @@
 
             <aside class="admin-panel">
               <div class="admin-panel__header">
-                <h2 class="admin-panel__title">Photography &amp; Save</h2>
+                <h2 class="admin-panel__title" data-i18n="propForm.photoTitle">Photography &amp; Save</h2>
               </div>
               <div class="admin-panel__body">
                 <div class="image-preview-box">
                   <img id="property-image-preview" src="../assets/images/fallback-villa.svg" alt="Cover photograph preview" data-fallback-type="Villas">
                 </div>
                 <div class="form-field" style="margin-bottom:1.25rem;">
-                  <label class="form-label" for="prop-main-image">Main Photograph URL</label>
+                  <label class="form-label" for="prop-main-image" data-i18n="propForm.photoUrlLabelEdit">Main Photograph URL</label>
                   <input class="form-control" id="prop-main-image" name="mainImage" type="url">
                 </div>
 
                 <button type="submit" class="btn btn--primary btn--lg btn--block">
                   <i data-lucide="save" aria-hidden="true"></i>
-                  <span>Update Property</span>
+                  <span data-i18n="propForm.updateBtn">Update Property</span>
                 </button>
               </div>
             </aside>

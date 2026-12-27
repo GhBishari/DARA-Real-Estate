@@ -7,11 +7,42 @@
 
   var DARA = global.DARA = global.DARA || {};
 
-  function setError(form, fieldName, message) {
+  function setError(form, fieldName, key) {
     var input = form.querySelector('[name="' + fieldName + '"]');
     var errorEl = form.querySelector('[data-error-for="' + fieldName + '"]');
-    if (input) input.classList.toggle('is-invalid', Boolean(message));
-    if (errorEl) errorEl.textContent = message || '';
+    if (input) input.classList.toggle('is-invalid', Boolean(key));
+    if (errorEl) {
+      if (key) {
+        errorEl.setAttribute('data-error-key', key);
+        errorEl.textContent = DARA.i18n.t(key);
+      } else {
+        errorEl.removeAttribute('data-error-key');
+        errorEl.textContent = '';
+      }
+    }
+  }
+
+  var lastFeedbackState = null;
+
+  function renderFeedback(feedback) {
+    if (!feedback || !lastFeedbackState) return;
+    var t = DARA.i18n.t.bind(DARA.i18n);
+    if (lastFeedbackState.type === 'error') {
+      var sep = DARA.i18n.isRTL() ? '، ' : ', ';
+      var names = lastFeedbackState.fieldKeys.map(function (k) { return t(k); });
+      feedback.innerHTML =
+        '<div class="alert alert--error" role="alert">' +
+          '<i data-lucide="alert-circle" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>' +
+          '<div>' + t('contact.valSummary', { fields: DARA.escapeHtml(names.join(sep)) }) + '</div>' +
+        '</div>';
+    } else if (lastFeedbackState.type === 'success') {
+      feedback.innerHTML =
+        '<div class="alert alert--success" role="status">' +
+          '<i data-lucide="check-circle-2" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>' +
+          '<div>' + t('contact.successHtml', { name: DARA.escapeHtml(lastFeedbackState.name) }) + '</div>' +
+        '</div>';
+    }
+    DARA.refreshIcons();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -21,6 +52,7 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      var t = DARA.i18n.t.bind(DARA.i18n);
       var data = new FormData(form);
       var name = String(data.get('name') || '').trim();
       var email = String(data.get('email') || '').trim();
@@ -36,33 +68,29 @@
       setError(form, 'message', '');
 
       if (name.length < 2) {
-        setError(form, 'name', 'Please provide your full name (at least 2 characters).');
-        errors.push('Full Name');
+        setError(form, 'name', 'contact.errName');
+        errors.push('contact.fieldName');
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setError(form, 'email', 'Please provide a valid email address.');
-        errors.push('Email Address');
+        setError(form, 'email', 'contact.errEmail');
+        errors.push('contact.fieldEmail');
       }
       if (phone && phone.length < 6) {
-        setError(form, 'phone', 'Telephone number appears incomplete.');
-        errors.push('Telephone');
+        setError(form, 'phone', 'contact.errPhone');
+        errors.push('contact.fieldPhone');
       }
       if (subject.length < 3) {
-        setError(form, 'subject', 'Please choose or enter an inquiry subject.');
-        errors.push('Subject');
+        setError(form, 'subject', 'contact.errSubject');
+        errors.push('contact.fieldSubject');
       }
       if (message.length < 15) {
-        setError(form, 'message', 'Please enter a message of at least 15 characters.');
-        errors.push('Message');
+        setError(form, 'message', 'contact.errMsg');
+        errors.push('contact.fieldMessage');
       }
 
       if (errors.length) {
-        feedback.innerHTML =
-          '<div class="alert alert--error" role="alert">' +
-            '<i data-lucide="alert-circle" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>' +
-            '<div><strong>Validation Required:</strong> Please review the highlighted fields (' + DARA.escapeHtml(errors.join(', ')) + ').</div>' +
-          '</div>';
-        DARA.refreshIcons();
+        lastFeedbackState = { type: 'error', fieldKeys: errors };
+        renderFeedback(feedback);
         return;
       }
 
@@ -74,14 +102,17 @@
         message: message + (phone ? ' (Tel: ' + phone + ')' : '')
       }).then(function () {
         form.reset();
-        feedback.innerHTML =
-          '<div class="alert alert--success" role="status">' +
-            '<i data-lucide="check-circle-2" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>' +
-            '<div><strong>Inquiry Recorded:</strong> Thank you, ' + DARA.escapeHtml(name) + '. Your message passed validation and has been saved locally in your browser session (accessible under Private Office Messages). No remote mail server or external database is connected.</div>' +
-          '</div>';
-        DARA.ui.toast('Inquiry recorded in your local browser session.', 'success');
-        DARA.refreshIcons();
+        lastFeedbackState = { type: 'success', name: name };
+        renderFeedback(feedback);
+        DARA.ui.toast(t('contact.toastOk'), 'success');
       });
+    });
+
+    global.addEventListener('dara:lang-changed', function () {
+      form.querySelectorAll('[data-error-key]').forEach(function (el) {
+        el.textContent = DARA.i18n.t(el.getAttribute('data-error-key'));
+      });
+      renderFeedback(feedback);
     });
   });
 })(window);

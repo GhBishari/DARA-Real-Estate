@@ -5,6 +5,8 @@
   'use strict';
 
   var DARA = global.DARA = global.DARA || {};
+  var cachedItems = [];
+  var selectedEditId = null;
 
   function populateForm(form, prop) {
     form.querySelector('[name="title"]').value = prop.title || '';
@@ -41,12 +43,22 @@
     if (err) err.textContent = msg || '';
   }
 
+  function renderEditSelector() {
+    var selector = document.getElementById('edit-property-selector');
+    if (!selector || !cachedItems.length) return;
+    selector.innerHTML = cachedItems.map(function (p) {
+      var loc = DARA.i18n.localizeProperty(p);
+      return '<option value="' + DARA.escapeHtml(p.id) + '"' + (p.id === selectedEditId ? ' selected' : '') + '>' +
+        DARA.escapeHtml(p.referenceNumber + ' — ' + loc.title) +
+      '</option>';
+    }).join('');
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var form = document.getElementById('admin-property-form');
     if (!form) return;
 
     var mode = form.getAttribute('data-mode') || 'add';
-    var editId = null;
     var selectorWrap = document.getElementById('edit-property-selector-wrap');
     var selector = document.getElementById('edit-property-selector');
 
@@ -70,23 +82,20 @@
 
       DARA.services.properties.listAll().then(function (items) {
         if (!items.length) return;
+        cachedItems = items;
         var chosen = requestedId ? items.find(function (p) { return p.id === requestedId; }) : items[0];
         if (!chosen) chosen = items[0];
-        editId = chosen.id;
+        selectedEditId = chosen.id;
         populateForm(form, chosen);
 
         if (selectorWrap && selector) {
           selectorWrap.style.display = 'block';
-          selector.innerHTML = items.map(function (p) {
-            return '<option value="' + DARA.escapeHtml(p.id) + '"' + (p.id === chosen.id ? ' selected' : '') + '>' +
-              DARA.escapeHtml(p.referenceNumber + ' — ' + p.title) +
-            '</option>';
-          }).join('');
+          renderEditSelector();
 
           selector.addEventListener('change', function () {
             var next = items.find(function (p) { return p.id === selector.value; });
             if (next) {
-              editId = next.id;
+              selectedEditId = next.id;
               populateForm(form, next);
             }
           });
@@ -98,6 +107,7 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      var t = DARA.i18n.t.bind(DARA.i18n);
       var data = new FormData(form);
       var title = String(data.get('title') || '').trim();
       var type = String(data.get('type') || '');
@@ -119,28 +129,28 @@
 
       var valid = true;
       if (title.length < 3) {
-        setError(form, 'title', 'Please enter a property title (at least 3 characters).');
+        setError(form, 'title', t('propForm.errTitle'));
         valid = false;
       }
       if (location.length < 2) {
-        setError(form, 'location', 'Please enter the neighborhood or location.');
+        setError(form, 'location', t('propForm.errLocation'));
         valid = false;
       }
       if (!price || price <= 0) {
-        setError(form, 'price', 'Please provide a positive asking valuation.');
+        setError(form, 'price', t('propForm.errPrice'));
         valid = false;
       }
       if (!area || area <= 0) {
-        setError(form, 'area', 'Please provide the property area in square meters.');
+        setError(form, 'area', t('propForm.errArea'));
         valid = false;
       }
       if (description.length < 15) {
-        setError(form, 'description', 'Please provide an architectural description (at least 15 characters).');
+        setError(form, 'description', t('propForm.errDesc'));
         valid = false;
       }
 
       if (!valid) {
-        DARA.ui.toast('Please resolve highlighted validation errors.', 'error');
+        DARA.ui.toast(t('propForm.toastInvalid'), 'error');
         return;
       }
 
@@ -150,7 +160,7 @@
         : ['Curated Architectural Design'];
 
       var payload = {
-        id: mode === 'edit' ? editId : undefined,
+        id: mode === 'edit' ? selectedEditId : undefined,
         referenceNumber: String(data.get('referenceNumber') || '').trim() || undefined,
         title: title,
         type: type,
@@ -172,7 +182,7 @@
 
       DARA.services.properties.save(payload).then(function (saved) {
         DARA.ui.toast(
-          (mode === 'edit' ? 'Updated property "' : 'Added property "') + saved.title + '" locally.',
+          t(mode === 'edit' ? 'propForm.toastUpdated' : 'propForm.toastSaved', { title: saved.title }),
           'success'
         );
         setTimeout(function () {
@@ -181,4 +191,6 @@
       });
     });
   });
+
+  global.addEventListener('dara:lang-changed', renderEditSelector);
 })(window);

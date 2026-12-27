@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
   <title>Categories — DARA Private Office</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -17,6 +18,8 @@
   <script defer src="../js/config/app-config.js"></script>
   <script defer src="../js/data/properties-data.js"></script>
   <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/i18n/ar-data.js"></script>
+  <script defer src="../js/i18n/translations.js"></script>
   <script defer src="../js/services/storage-service.js"></script>
   <script defer src="../js/services/data-service.js"></script>
   <script defer src="../js/components/icons.js"></script>
@@ -24,7 +27,7 @@
   <script defer src="../js/components/admin-shell.js"></script>
   <script defer src="../js/pages/admin-categories.js"></script>
 </head>
-<body class="admin-body" data-root=".." data-admin-page="categories" data-admin-title="Categories">
+<body class="admin-body" data-root=".." data-admin-page="categories" data-title-key="title.adminCategories">
   <div class="admin-shell" id="admin-app">
     <div class="admin-main">
       <header id="admin-topbar"></header>
@@ -35,12 +38,12 @@
         <section class="admin-panel" aria-label="Property Categories">
           <div class="admin-panel__header">
             <div>
-              <h2 class="admin-panel__title">Asset Categories</h2>
-              <p class="form-help">Manage architectural categories displayed across the storefront.</p>
+              <h2 class="admin-panel__title" data-i18n="cat.panelTitle">Asset Categories</h2>
+              <p class="form-help" data-i18n="cat.subtitle">Manage architectural categories displayed across the storefront.</p>
             </div>
             <button type="button" class="btn btn--primary btn--sm" id="btn-add-category">
               <i data-lucide="plus" aria-hidden="true"></i>
-              <span>Add Category</span>
+              <span data-i18n="cat.addBtn">Add Category</span>
             </button>
           </div>
 
@@ -48,11 +51,11 @@
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>Category</th>
-                  <th>Description</th>
-                  <th>Listings</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th data-i18n="cat.thCategory">Category</th>
+                  <th data-i18n="cat.thDescription">Description</th>
+                  <th data-i18n="cat.thListings">Listings</th>
+                  <th data-i18n="cat.thStatus">Status</th>
+                  <th data-i18n="cat.thActions">Actions</th>
                 </tr>
               </thead>
               <tbody id="categories-tbody"></tbody>

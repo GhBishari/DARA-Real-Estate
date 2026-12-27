@@ -55,8 +55,8 @@
       if (!topThree.length) {
         grid.innerHTML =
           '<div class="empty-state" style="grid-column: 1 / -1;">' +
-            '<h3 class="empty-state__title">No Featured Residences Available</h3>' +
-            '<p class="empty-state__text">Publish listings from the Private Office workspace or explore the full catalog.</p>' +
+            '<h3 class="empty-state__title">' + DARA.escapeHtml(DARA.i18n.t('home.noFeaturedTitle')) + '</h3>' +
+            '<p class="empty-state__text">' + DARA.escapeHtml(DARA.i18n.t('home.noFeaturedText')) + '</p>' +
           '</div>';
         return;
       }
@@ -79,17 +79,20 @@
       var published = results[1];
 
       container.innerHTML = categories.map(function (cat) {
-        var count = published.filter(function (p) { return p.type === cat.name; }).length;
-        var href = DARA.resolvePath('pages/properties.html') + '?type=' + encodeURIComponent(cat.name);
+        var locCat = DARA.i18n.localizeCategory(cat);
+        var rawType = locCat.rawName || cat.name;
+        var count = published.filter(function (p) { return p.type === rawType; }).length;
+        var href = DARA.resolvePath('pages/properties.html') + '?type=' + encodeURIComponent(rawType);
+        var unitLabel = count === 1 ? DARA.i18n.t('home.listingSingular') : DARA.i18n.t('home.listingPlural');
         return (
           '<a href="' + href + '" class="category-tile">' +
-            '<img class="category-tile__img" src="' + DARA.escapeHtml(cat.coverImage) + '" alt="' + DARA.escapeHtml(cat.name) + ' architectural category" decoding="async" data-fallback-type="' + DARA.escapeHtml(cat.name) + '">' +
+            '<img class="category-tile__img" src="' + DARA.escapeHtml(cat.coverImage) + '" alt="' + DARA.escapeHtml(locCat.name) + '" decoding="async" data-fallback-type="' + DARA.escapeHtml(rawType) + '">' +
             '<div class="category-tile__scrim"></div>' +
             '<div class="category-tile__content">' +
-              '<p class="category-tile__count">' + count + (count === 1 ? ' Listing' : ' Listings') + '</p>' +
-              '<h3 class="category-tile__title">' + DARA.escapeHtml(cat.name) + '</h3>' +
-              '<p class="category-tile__desc">' + DARA.escapeHtml(cat.description) + '</p>' +
-              '<span class="category-tile__cta">Explore ' + DARA.escapeHtml(cat.name) + ' <i data-lucide="arrow-right" aria-hidden="true" style="width:14px;height:14px;"></i></span>' +
+              '<p class="category-tile__count">' + count + ' ' + DARA.escapeHtml(unitLabel) + '</p>' +
+              '<h3 class="category-tile__title">' + DARA.escapeHtml(locCat.name) + '</h3>' +
+              '<p class="category-tile__desc">' + DARA.escapeHtml(locCat.description) + '</p>' +
+              '<span class="category-tile__cta">' + DARA.escapeHtml(DARA.i18n.t('home.exploreCategory', { name: locCat.name })) + ' <i data-lucide="arrow-right" aria-hidden="true" style="width:14px;height:14px;"></i></span>' +
             '</div>' +
           '</a>'
         );
@@ -99,9 +102,15 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    initHeroSearch();
+  function renderHomeDynamic() {
     renderFeaturedProperties();
     renderCategories();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    initHeroSearch();
+    renderHomeDynamic();
   });
+
+  global.addEventListener('dara:lang-changed', renderHomeDynamic);
 })(window);

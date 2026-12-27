@@ -59,13 +59,14 @@
   };
 
   /**
-   * Format area in square meters.
+   * Format area in square meters (localized unit).
    * @param {number} area
    * @returns {string}
    */
   DARA.formatArea = function (area) {
     var num = Number(area) || 0;
-    return num.toLocaleString('en-US') + ' m\u00B2';
+    var unit = (DARA.i18n && DARA.i18n.getLang() === 'ar') ? ' \u0645\u00B2' : ' m\u00B2';
+    return num.toLocaleString('en-US') + unit;
   };
 
   /**

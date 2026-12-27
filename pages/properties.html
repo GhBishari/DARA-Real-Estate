@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
   <meta name="description" content="Explore DARA Real Estate's curated portfolio of architectural villas, apartments, land plots, and commercial properties.">
   <title>Properties Portfolio — DARA Real Estate</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -18,6 +19,8 @@
   <script defer src="../js/config/app-config.js"></script>
   <script defer src="../js/data/properties-data.js"></script>
   <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/i18n/ar-data.js"></script>
+  <script defer src="../js/i18n/translations.js"></script>
   <script defer src="../js/services/storage-service.js"></script>
   <script defer src="../js/services/data-service.js"></script>
   <script defer src="../js/components/icons.js"></script>
@@ -26,8 +29,8 @@
   <script defer src="../js/components/public-shell.js"></script>
   <script defer src="../js/pages/properties.js"></script>
 </head>
-<body data-root=".." data-page="properties">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+<body data-root=".." data-page="properties" data-title-key="title.properties">
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skip">Skip to main content</a>
 
   <header id="site-header"></header>
 
@@ -35,15 +38,15 @@
     <section class="page-banner">
       <div class="container page-banner__inner">
         <div>
-          <span class="eyebrow">Curated Portfolio</span>
-          <h1 class="page-banner__title">Properties &amp; Architectural Assets</h1>
-          <p class="page-banner__desc">
+          <span class="eyebrow" data-i18n="catalog.eyebrow">Curated Portfolio</span>
+          <h1 class="page-banner__title" data-i18n="catalog.title">Properties &amp; Architectural Assets</h1>
+          <p class="page-banner__desc" data-i18n="catalog.desc">
             Explore our curated portfolio across private villas, urban apartments, coastal and highland land parcels, and commercial headquarters.
           </p>
         </div>
         <div class="demo-notice" style="max-width: 390px;">
           <i data-lucide="bookmark" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--color-gold-accessible);"></i>
-          <div>Favorites are saved locally in your browser via <code>localStorage</code> for quick comparison.</div>
+          <div data-i18n-html="catalog.favNotice">Favorites are saved locally in your browser via <code>localStorage</code> for quick comparison.</div>
         </div>
       </div>
     </section>
@@ -54,58 +57,58 @@
         <form class="catalog-toolbar" id="catalog-filter-form" aria-label="Filter and sort properties">
           <div class="catalog-toolbar__grid">
             <div class="form-field">
-              <label class="form-label" for="filter-search">Search Location or Title</label>
-              <input class="form-control" id="filter-search" type="search" placeholder="Search title, district, ref...">
+              <label class="form-label" for="filter-search" data-i18n="catalog.searchLabel">Search Location or Title</label>
+              <input class="form-control" id="filter-search" type="search" data-i18n-placeholder="catalog.searchPlaceholder" placeholder="Search title, district, ref...">
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="filter-type">Property Type</label>
+              <label class="form-label" for="filter-type" data-i18n="catalog.typeLabel">Property Type</label>
               <select class="form-control" id="filter-type">
-                <option value="">All Types</option>
-                <option value="Villas">Villas</option>
-                <option value="Apartments">Apartments</option>
-                <option value="Land">Land</option>
-                <option value="Commercial">Commercial</option>
+                <option value="" data-i18n="catalog.typeAll">All Types</option>
+                <option value="Villas" data-i18n="type.Villas">Villas</option>
+                <option value="Apartments" data-i18n="type.Apartments">Apartments</option>
+                <option value="Land" data-i18n="type.Land">Land</option>
+                <option value="Commercial" data-i18n="type.Commercial">Commercial</option>
               </select>
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="filter-min-price">Minimum Price (USD)</label>
-              <input class="form-control" id="filter-min-price" type="number" min="0" step="50000" placeholder="e.g. 500000">
+              <label class="form-label" for="filter-min-price" data-i18n="catalog.minPriceLabel">Minimum Price (USD)</label>
+              <input class="form-control" id="filter-min-price" type="number" min="0" step="50000" data-i18n-placeholder="catalog.minPricePlaceholder" placeholder="e.g. 500000">
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="filter-max-price">Maximum Price (USD)</label>
-              <input class="form-control" id="filter-max-price" type="number" min="0" step="50000" placeholder="e.g. 5000000">
+              <label class="form-label" for="filter-max-price" data-i18n="catalog.maxPriceLabel">Maximum Price (USD)</label>
+              <input class="form-control" id="filter-max-price" type="number" min="0" step="50000" data-i18n-placeholder="catalog.maxPricePlaceholder" placeholder="e.g. 5000000">
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="filter-sort">Sort Portfolio</label>
+              <label class="form-label" for="filter-sort" data-i18n="catalog.sortLabel">Sort Portfolio</label>
               <select class="form-control" id="filter-sort">
-                <option value="newest">Newest Listed</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
+                <option value="newest" data-i18n="catalog.sortNewest">Newest Listed</option>
+                <option value="price-asc" data-i18n="catalog.sortPriceAsc">Price: Low to High</option>
+                <option value="price-desc" data-i18n="catalog.sortPriceDesc">Price: High to Low</option>
               </select>
             </div>
 
-            <button type="button" class="btn btn--outline" id="filter-reset-btn" style="height: 44px;">Reset</button>
+            <button type="button" class="btn btn--outline" id="filter-reset-btn" style="height: 44px;" data-i18n="catalog.resetBtn">Reset</button>
           </div>
         </form>
 
         <!-- Quick Category Chips & Status Count -->
         <div class="catalog-status-bar">
           <div class="catalog-quick-filters" role="group" aria-label="Quick category filters">
-            <button type="button" class="filter-chip is-active" data-type-chip="" aria-pressed="true">All Properties</button>
-            <button type="button" class="filter-chip" data-type-chip="Villas" aria-pressed="false">Villas</button>
-            <button type="button" class="filter-chip" data-type-chip="Apartments" aria-pressed="false">Apartments</button>
-            <button type="button" class="filter-chip" data-type-chip="Land" aria-pressed="false">Land</button>
-            <button type="button" class="filter-chip" data-type-chip="Commercial" aria-pressed="false">Commercial</button>
+            <button type="button" class="filter-chip is-active" data-type-chip="" aria-pressed="true" data-i18n="catalog.chipAll">All Properties</button>
+            <button type="button" class="filter-chip" data-type-chip="Villas" aria-pressed="false" data-i18n="type.Villas">Villas</button>
+            <button type="button" class="filter-chip" data-type-chip="Apartments" aria-pressed="false" data-i18n="type.Apartments">Apartments</button>
+            <button type="button" class="filter-chip" data-type-chip="Land" aria-pressed="false" data-i18n="type.Land">Land</button>
+            <button type="button" class="filter-chip" data-type-chip="Commercial" aria-pressed="false" data-i18n="type.Commercial">Commercial</button>
             <button type="button" class="filter-chip" id="chip-saved-only" aria-pressed="false">
               <i data-lucide="heart" aria-hidden="true" style="width:13px;height:13px;"></i>
-              <span>Saved Only</span>
+              <span data-i18n="catalog.chipSaved">Saved Only</span>
             </button>
           </div>
-          <p class="catalog-status-bar__count" id="properties-count" aria-live="polite">Loading portfolio...</p>
+          <p class="catalog-status-bar__count" id="properties-count" aria-live="polite" data-i18n="catalog.loading">Loading portfolio...</p>
         </div>
 
         <!-- Properties Grid -->

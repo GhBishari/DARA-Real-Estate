@@ -10,27 +10,30 @@
 
   function openCategoryModal(existing) {
     var isEdit = Boolean(existing);
+    var t = DARA.i18n.t.bind(DARA.i18n);
+    var locExisting = existing ? DARA.i18n.localizeCategory(existing) : null;
+
     var html =
       '<form id="category-modal-form" novalidate>' +
         '<div class="form-grid">' +
           '<div class="form-field">' +
-            '<label class="form-label" for="cat-name">Category Name <span class="required-mark">*</span></label>' +
-            '<input class="form-control" id="cat-name" name="name" type="text" required value="' + DARA.escapeHtml(existing ? existing.name : '') + '" placeholder="e.g., Waterfront Estates">' +
+            '<label class="form-label" for="cat-name">' + DARA.escapeHtml(t('cat.fieldName')) + ' <span class="required-mark">*</span></label>' +
+            '<input class="form-control" id="cat-name" name="name" type="text" required value="' + DARA.escapeHtml(locExisting ? locExisting.name : '') + '" placeholder="' + DARA.escapeHtml(t('cat.fieldNamePh')) + '">' +
           '</div>' +
           '<div class="form-field">' +
-            '<label class="form-label" for="cat-desc">Editorial Description <span class="required-mark">*</span></label>' +
-            '<textarea class="form-control" id="cat-desc" name="description" rows="3" required>' + DARA.escapeHtml(existing ? existing.description : '') + '</textarea>' +
+            '<label class="form-label" for="cat-desc">' + DARA.escapeHtml(t('cat.fieldDesc')) + ' <span class="required-mark">*</span></label>' +
+            '<textarea class="form-control" id="cat-desc" name="description" rows="3" required>' + DARA.escapeHtml(locExisting ? locExisting.description : '') + '</textarea>' +
           '</div>' +
         '</div>' +
         '<div class="dara-modal__actions">' +
-          '<button type="button" class="btn btn--outline btn--sm" data-cat-cancel>Cancel</button>' +
-          '<button type="submit" class="btn btn--primary btn--sm">' + (isEdit ? 'Save Changes' : 'Create Category') + '</button>' +
+          '<button type="button" class="btn btn--outline btn--sm" data-cat-cancel>' + DARA.escapeHtml(t('modal.cancel')) + '</button>' +
+          '<button type="submit" class="btn btn--primary btn--sm">' + DARA.escapeHtml(t(isEdit ? 'cat.saveChanges' : 'cat.createBtn')) + '</button>' +
         '</div>' +
       '</form>';
 
     var instance = DARA.ui.openModal({
-      eyebrow: 'Portfolio Taxonomy',
-      title: isEdit ? 'Edit Category — ' + existing.name : 'Add Property Category',
+      eyebrow: t('cat.modalEyebrow'),
+      title: isEdit ? t('cat.modalEditTitle', { name: locExisting.name }) : t('cat.modalAddTitle'),
       contentHtml: html
     });
 
@@ -41,7 +44,7 @@
       var name = form.name.value.trim();
       var desc = form.description.value.trim();
       if (name.length < 2 || desc.length < 5) {
-        DARA.ui.toast('Please enter a valid category name and description.', 'error');
+        DARA.ui.toast(t('cat.errInvalid'), 'error');
         return;
       }
 
@@ -51,7 +54,7 @@
         description: desc
       }).then(function () {
         instance.close();
-        DARA.ui.toast('Category saved locally.', 'success');
+        DARA.ui.toast(t('cat.toastSaved'), 'success');
         loadAndRender();
       });
     });
@@ -60,21 +63,24 @@
   function render() {
     var tbody = document.getElementById('categories-tbody');
     if (!tbody) return;
+    var t = DARA.i18n.t.bind(DARA.i18n);
 
     tbody.innerHTML = categories.map(function (cat) {
-      var propCount = properties.filter(function (p) { return p.type === cat.name; }).length;
+      var loc = DARA.i18n.localizeCategory(cat);
+      var rawName = loc.rawName || cat.name;
+      var propCount = properties.filter(function (p) { return p.type === rawName; }).length;
       return (
         '<tr>' +
-          '<td><strong>' + DARA.escapeHtml(cat.name) + '</strong><div style="font-size:var(--text-xs);color:var(--color-charcoal-muted);">/' + DARA.escapeHtml(cat.slug) + '</div></td>' +
-          '<td style="max-width:380px;color:var(--color-charcoal-muted);">' + DARA.escapeHtml(cat.description) + '</td>' +
+          '<td><strong>' + DARA.escapeHtml(loc.name) + '</strong><div class="bidi-ltr" style="font-size:var(--text-xs);color:var(--color-charcoal-muted);">/' + DARA.escapeHtml(cat.slug) + '</div></td>' +
+          '<td style="max-width:380px;color:var(--color-charcoal-muted);">' + DARA.escapeHtml(loc.description) + '</td>' +
           '<td><strong>' + propCount + '</strong></td>' +
-          '<td><span class="badge ' + DARA.adminShell.statusBadgeClass(cat.status) + '">' + DARA.escapeHtml(cat.status) + '</span></td>' +
+          '<td><span class="badge ' + DARA.adminShell.statusBadgeClass(cat.status) + '">' + DARA.escapeHtml(DARA.i18n.translateStatus(cat.status)) + '</span></td>' +
           '<td>' +
             '<div class="table-actions">' +
-              '<button type="button" class="icon-action-btn" data-edit-cat="' + DARA.escapeHtml(cat.id) + '" title="Edit Category" aria-label="Edit ' + DARA.escapeHtml(cat.name) + '">' +
+              '<button type="button" class="icon-action-btn" data-edit-cat="' + DARA.escapeHtml(cat.id) + '" title="' + DARA.escapeHtml(t('cat.modalEditTitle', { name: loc.name })) + '" aria-label="' + DARA.escapeHtml(t('cat.modalEditTitle', { name: loc.name })) + '">' +
                 '<i data-lucide="pencil" aria-hidden="true"></i>' +
               '</button>' +
-              '<button type="button" class="icon-action-btn" data-toggle-cat="' + DARA.escapeHtml(cat.id) + '" title="Toggle Active / Hidden" aria-label="Toggle visibility for ' + DARA.escapeHtml(cat.name) + '">' +
+              '<button type="button" class="icon-action-btn" data-toggle-cat="' + DARA.escapeHtml(cat.id) + '" title="' + DARA.escapeHtml(t('admProp.toggleStatusHint')) + '" aria-label="' + DARA.escapeHtml(t('admProp.toggleStatusHint')) + '">' +
                 '<i data-lucide="' + (cat.status === 'Active' ? 'eye-off' : 'eye') + '" aria-hidden="true"></i>' +
               '</button>' +
             '</div>' +
@@ -119,11 +125,17 @@
       if (toggleBtn) {
         DARA.services.categories.toggleStatus(toggleBtn.getAttribute('data-toggle-cat')).then(function (updated) {
           if (updated) {
-            DARA.ui.toast('Category "' + updated.name + '" marked ' + updated.status + '.', 'info');
+            var loc = DARA.i18n.localizeCategory(updated);
+            DARA.ui.toast(DARA.i18n.t('cat.toastStatus', {
+              name: loc.name,
+              status: DARA.i18n.translateStatus(updated.status)
+            }), 'info');
             loadAndRender();
           }
         });
       }
     });
   });
+
+  global.addEventListener('dara:lang-changed', render);
 })(window);

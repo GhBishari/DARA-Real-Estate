@@ -5,25 +5,27 @@
   'use strict';
 
   var DARA = global.DARA = global.DARA || {};
+  var escapeBound = false;
 
   function navItems() {
+    var t = DARA.i18n.t.bind(DARA.i18n);
     return [
-      { group: 'Overview', items: [
-        { key: 'dashboard', label: 'Dashboard Overview', icon: 'layout-dashboard', href: 'dashboard.html' }
+      { group: t('admin.groupOverview'), items: [
+        { key: 'dashboard', label: t('admin.navDashboard'), icon: 'layout-dashboard', href: 'dashboard.html' }
       ]},
-      { group: 'Portfolio', items: [
-        { key: 'properties', label: 'Properties Management', icon: 'building-2', href: 'properties.html' },
-        { key: 'add-property', label: 'Add Property', icon: 'plus-square', href: 'add-property.html' },
-        { key: 'edit-property', label: 'Edit Property', icon: 'file-edit', href: 'edit-property.html' },
-        { key: 'categories', label: 'Categories', icon: 'layers', href: 'categories.html' }
+      { group: t('admin.groupPortfolio'), items: [
+        { key: 'properties', label: t('admin.navProperties'), icon: 'building-2', href: 'properties.html' },
+        { key: 'add-property', label: t('admin.navAddProperty'), icon: 'plus-square', href: 'add-property.html' },
+        { key: 'edit-property', label: t('admin.navEditProperty'), icon: 'file-edit', href: 'edit-property.html' },
+        { key: 'categories', label: t('admin.navCategories'), icon: 'layers', href: 'categories.html' }
       ]},
-      { group: 'Client Operations', items: [
-        { key: 'requests', label: 'Ownership Requests', icon: 'file-check-2', href: 'requests.html' },
-        { key: 'customers', label: 'Customers', icon: 'users', href: 'customers.html' },
-        { key: 'messages', label: 'Messages', icon: 'mail', href: 'messages.html' }
+      { group: t('admin.groupClientOps'), items: [
+        { key: 'requests', label: t('admin.navRequests'), icon: 'file-check-2', href: 'requests.html' },
+        { key: 'customers', label: t('admin.navCustomers'), icon: 'users', href: 'customers.html' },
+        { key: 'messages', label: t('admin.navMessages'), icon: 'mail', href: 'messages.html' }
       ]},
-      { group: 'Workspace', items: [
-        { key: 'settings', label: 'Settings', icon: 'sliders-horizontal', href: 'settings.html' }
+      { group: t('admin.groupWorkspace'), items: [
+        { key: 'settings', label: t('admin.navSettings'), icon: 'sliders-horizontal', href: 'settings.html' }
       ]}
     ];
   }
@@ -53,11 +55,27 @@
     var shell = document.getElementById('admin-app');
     if (!shell) return;
 
+    var t = DARA.i18n.t.bind(DARA.i18n);
     var activeKey = document.body.getAttribute('data-admin-page') || 'dashboard';
-    var pageTitle = document.body.getAttribute('data-admin-title') || 'Dashboard Overview';
+    var titleMap = {
+      dashboard: 'admin.navDashboard',
+      properties: 'admin.navProperties',
+      'add-property': 'admin.navAddProperty',
+      'edit-property': 'admin.navEditProperty',
+      categories: 'admin.navCategories',
+      requests: 'admin.navRequests',
+      customers: 'admin.navCustomers',
+      messages: 'admin.navMessages',
+      settings: 'admin.navSettings'
+    };
+    var pageTitle = t(titleMap[activeKey] || 'admin.navDashboard');
+
     var demoOperator = DARA.storage.get(DARA.config.storageKeys.adminSessionLabel, {
       operatorEmail: 'Advisor'
     });
+    var opName = (demoOperator.operatorEmail === 'Private Office' || demoOperator.operatorEmail === 'Advisor')
+      ? t('brand.officeSub')
+      : demoOperator.operatorEmail;
 
     var navHtml = navItems().map(function (section) {
       var links = section.items.map(function (item) {
@@ -66,15 +84,21 @@
         return (
           '<a class="admin-nav-link' + activeCls + '" href="' + item.href + '"' + currentAttr + '>' +
             '<i data-lucide="' + item.icon + '" aria-hidden="true"></i>' +
-            '<span>' + item.label + '</span>' +
+            '<span>' + DARA.escapeHtml(item.label) + '</span>' +
           '</a>'
         );
       }).join('');
-      return '<div class="admin-nav-group-label">' + section.group + '</div>' + links;
+      return '<div class="admin-nav-group-label">' + DARA.escapeHtml(section.group) + '</div>' + links;
     }).join('');
 
+    var oldSidebar = document.getElementById('admin-sidebar');
+    var oldBackdrop = document.getElementById('admin-sidebar-backdrop');
+    var wasOpen = oldSidebar && oldSidebar.classList.contains('is-open');
+    if (oldSidebar && oldSidebar.parentNode) oldSidebar.parentNode.removeChild(oldSidebar);
+    if (oldBackdrop && oldBackdrop.parentNode) oldBackdrop.parentNode.removeChild(oldBackdrop);
+
     var sidebar = document.createElement('aside');
-    sidebar.className = 'admin-sidebar';
+    sidebar.className = 'admin-sidebar' + (wasOpen ? ' is-open' : '');
     sidebar.id = 'admin-sidebar';
     sidebar.setAttribute('aria-label', 'Admin Navigation');
     sidebar.innerHTML =
@@ -82,11 +106,11 @@
         '<a href="dashboard.html" class="admin-sidebar__brand">' +
           '<span style="color:var(--color-white);">' + DARA.getBrandMarkSvg() + '</span>' +
           '<span>' +
-            '<div class="admin-sidebar__brand-name">DARA</div>' +
-            '<div class="admin-sidebar__brand-tag">Private Office</div>' +
+            '<div class="admin-sidebar__brand-name">' + DARA.escapeHtml(t('brand.name')) + '</div>' +
+            '<div class="admin-sidebar__brand-tag">' + DARA.escapeHtml(t('brand.officeSub')) + '</div>' +
           '</span>' +
         '</a>' +
-        '<button type="button" class="admin-sidebar__close" id="admin-sidebar-close" aria-label="Close sidebar">' +
+        '<button type="button" class="admin-sidebar__close" id="admin-sidebar-close" aria-label="' + DARA.escapeHtml(t('admin.closeSidebar')) + '">' +
           '<i data-lucide="x" aria-hidden="true"></i>' +
         '</button>' +
       '</div>' +
@@ -94,16 +118,16 @@
       '<div class="admin-sidebar__footer">' +
         '<a href="../index.html" class="admin-nav-link">' +
           '<i data-lucide="external-link" aria-hidden="true"></i>' +
-          '<span>View Public Website</span>' +
+          '<span>' + DARA.escapeHtml(t('admin.viewPublicSite')) + '</span>' +
         '</a>' +
         '<a href="index.html" class="admin-nav-link" id="admin-demo-exit">' +
           '<i data-lucide="log-out" aria-hidden="true"></i>' +
-          '<span>Return to Sign In</span>' +
+          '<span>' + DARA.escapeHtml(t('admin.returnSignIn')) + '</span>' +
         '</a>' +
       '</div>';
 
     var backdrop = document.createElement('div');
-    backdrop.className = 'admin-sidebar-backdrop';
+    backdrop.className = 'admin-sidebar-backdrop' + (wasOpen ? ' is-open' : '');
     backdrop.id = 'admin-sidebar-backdrop';
 
     var topbarHost = document.getElementById('admin-topbar');
@@ -111,7 +135,7 @@
       topbarHost.className = 'admin-topbar';
       topbarHost.innerHTML =
         '<div class="admin-topbar__left">' +
-          '<button type="button" class="admin-menu-btn" id="admin-menu-toggle" aria-label="Open admin menu" aria-expanded="false" aria-controls="admin-sidebar">' +
+          '<button type="button" class="admin-menu-btn" id="admin-menu-toggle" aria-label="' + DARA.escapeHtml(t('admin.openMenu')) + '" aria-expanded="' + (wasOpen ? 'true' : 'false') + '" aria-controls="admin-sidebar">' +
             '<i data-lucide="menu" aria-hidden="true"></i>' +
           '</button>' +
           '<div>' +
@@ -119,12 +143,13 @@
           '</div>' +
         '</div>' +
         '<div class="admin-topbar__right">' +
-          '<span class="badge badge--gold" title="Local browser workspace session">' +
-            'Workspace · ' + DARA.escapeHtml(demoOperator.operatorEmail || 'Advisor') +
+          DARA.i18n.renderSwitcherHtml(true) +
+          '<span class="badge badge--gold" title="' + DARA.escapeHtml(t('admin.workspaceBadgeTitle')) + '">' +
+            DARA.escapeHtml(t('admin.workspaceBadge', { name: opName })) +
           '</span>' +
           '<a href="add-property.html" class="btn btn--primary btn--sm">' +
             '<i data-lucide="plus" aria-hidden="true"></i>' +
-            '<span>Add Property</span>' +
+            '<span>' + DARA.escapeHtml(t('admin.addPropBtn')) + '</span>' +
           '</a>' +
         '</div>';
     }
@@ -134,10 +159,7 @@
       bannerHost.innerHTML =
         '<div class="demo-notice">' +
           '<i data-lucide="info" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--color-gold-accessible);"></i>' +
-          '<div>' +
-            '<strong>Local Browser Workspace:</strong> Portfolio listings, ownership requests, and preferences are managed in your browser&#39;s local storage. ' +
-            'Remote server authentication and external database synchronization are not connected in this standalone edition.' +
-          '</div>' +
+          '<div>' + t('admin.banner') + '</div>' +
         '</div>';
     }
 
@@ -156,14 +178,22 @@
     if (toggleBtn) toggleBtn.addEventListener('click', function () { setSidebar(true); });
     if (closeBtn) closeBtn.addEventListener('click', function () { setSidebar(false); });
     backdrop.addEventListener('click', function () { setSidebar(false); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
-        setSidebar(false);
-      }
-    });
+
+    if (!escapeBound) {
+      escapeBound = true;
+      document.addEventListener('keydown', function (e) {
+        var sb = document.getElementById('admin-sidebar');
+        var bd = document.getElementById('admin-sidebar-backdrop');
+        if (e.key === 'Escape' && sb && sb.classList.contains('is-open')) {
+          sb.classList.remove('is-open');
+          if (bd) bd.classList.remove('is-open');
+        }
+      });
+    }
 
     DARA.refreshIcons();
   }
 
   document.addEventListener('DOMContentLoaded', renderAdminShell);
+  global.addEventListener('dara:lang-changed', renderAdminShell);
 })(window);

@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
   <title>Properties Management — DARA Private Office</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -17,6 +18,8 @@
   <script defer src="../js/config/app-config.js"></script>
   <script defer src="../js/data/properties-data.js"></script>
   <script defer src="../js/data/admin-demo-data.js"></script>
+  <script defer src="../js/i18n/ar-data.js"></script>
+  <script defer src="../js/i18n/translations.js"></script>
   <script defer src="../js/services/storage-service.js"></script>
   <script defer src="../js/services/data-service.js"></script>
   <script defer src="../js/components/icons.js"></script>
@@ -24,7 +27,7 @@
   <script defer src="../js/components/admin-shell.js"></script>
   <script defer src="../js/pages/admin-properties.js"></script>
 </head>
-<body class="admin-body" data-root=".." data-admin-page="properties" data-admin-title="Properties Management">
+<body class="admin-body" data-root=".." data-admin-page="properties" data-title-key="title.adminProperties">
   <div class="admin-shell" id="admin-app">
     <div class="admin-main">
       <header id="admin-topbar"></header>
@@ -35,33 +38,33 @@
         <section class="admin-panel" aria-label="Properties Table">
           <div class="admin-panel__header">
             <div>
-              <h2 class="admin-panel__title">Portfolio Listings</h2>
-              <p class="form-help" id="admin-properties-count">Loading listings...</p>
+              <h2 class="admin-panel__title" data-i18n="admProp.title">Portfolio Listings</h2>
+              <p class="form-help" id="admin-properties-count" data-i18n="admProp.loading">Loading listings...</p>
             </div>
             <a href="add-property.html" class="btn btn--primary btn--sm">
               <i data-lucide="plus" aria-hidden="true"></i>
-              <span>Add Property</span>
+              <span data-i18n="admin.addPropBtn">Add Property</span>
             </a>
           </div>
 
           <div class="admin-filter-bar">
-            <label class="sr-only" for="admin-prop-search">Search listings</label>
-            <input class="form-control" id="admin-prop-search" type="search" placeholder="Search title, ref, or district...">
+            <label class="sr-only" for="admin-prop-search" data-i18n="admProp.searchPh">Search listings</label>
+            <input class="form-control" id="admin-prop-search" type="search" data-i18n-placeholder="admProp.searchPh" placeholder="Search title, ref, or district...">
 
-            <label class="sr-only" for="admin-prop-type">Filter by property type</label>
+            <label class="sr-only" for="admin-prop-type" data-i18n="admProp.thCategory">Filter by property type</label>
             <select class="form-control" id="admin-prop-type">
-              <option value="">All Categories</option>
-              <option value="Villas">Villas</option>
-              <option value="Apartments">Apartments</option>
-              <option value="Land">Land</option>
-              <option value="Commercial">Commercial</option>
+              <option value="" data-i18n="admProp.allCats">All Categories</option>
+              <option value="Villas" data-i18n="type.Villas">Villas</option>
+              <option value="Apartments" data-i18n="type.Apartments">Apartments</option>
+              <option value="Land" data-i18n="type.Land">Land</option>
+              <option value="Commercial" data-i18n="type.Commercial">Commercial</option>
             </select>
 
-            <label class="sr-only" for="admin-prop-status">Filter by publication status</label>
+            <label class="sr-only" for="admin-prop-status" data-i18n="admProp.thStatus">Filter by publication status</label>
             <select class="form-control" id="admin-prop-status">
-              <option value="">All Statuses</option>
-              <option value="Published">Published</option>
-              <option value="Draft">Draft</option>
+              <option value="" data-i18n="admProp.allStatuses">All Statuses</option>
+              <option value="Published" data-i18n="status.Published">Published</option>
+              <option value="Draft" data-i18n="status.Draft">Draft</option>
             </select>
           </div>
 
@@ -69,12 +72,12 @@
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>Property</th>
-                  <th>Category</th>
-                  <th>Valuation</th>
-                  <th>Area</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th data-i18n="admProp.thProperty">Property</th>
+                  <th data-i18n="admProp.thCategory">Category</th>
+                  <th data-i18n="admProp.thValuation">Valuation</th>
+                  <th data-i18n="admProp.thArea">Area</th>
+                  <th data-i18n="admProp.thStatus">Status</th>
+                  <th data-i18n="admProp.thActions">Actions</th>
                 </tr>
               </thead>
               <tbody id="admin-properties-tbody"></tbody>

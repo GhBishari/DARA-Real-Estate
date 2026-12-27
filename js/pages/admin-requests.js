@@ -13,50 +13,56 @@
     var countEl = document.getElementById('requests-count');
     if (!tbody) return;
 
+    var t = DARA.i18n.t.bind(DARA.i18n);
     var q = (document.getElementById('requests-search').value || '').trim().toLowerCase();
     var statusFilter = document.getElementById('requests-status-filter').value;
 
     var filtered = requests.filter(function (req) {
       if (statusFilter && req.status !== statusFilter) return false;
       if (q) {
-        var hay = [req.customerName, req.customerEmail, req.propertyTitle, req.reference].join(' ').toLowerCase();
+        var loc = DARA.i18n.localizeRequest(req);
+        var hay = [
+          req.customerName, req.customerEmail, req.propertyTitle, req.reference,
+          loc.customerName, loc.propertyTitle
+        ].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
     });
 
     if (countEl) {
-      countEl.textContent = filtered.length + ' of ' + requests.length + ' requests';
+      countEl.textContent = t('req.count', { shown: filtered.length, total: requests.length });
     }
 
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="6" style="padding:2.5rem;text-align:center;color:var(--color-charcoal-muted);">No ownership requests match the selected filters.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="padding:2.5rem;text-align:center;color:var(--color-charcoal-muted);">' + DARA.escapeHtml(t('req.empty')) + '</td></tr>';
       return;
     }
 
     tbody.innerHTML = filtered.map(function (req) {
+      var locReq = DARA.i18n.localizeRequest(req);
       var optionsHtml = STATUSES.map(function (st) {
-        return '<option value="' + st + '"' + (req.status === st ? ' selected' : '') + '>' + st + '</option>';
+        return '<option value="' + st + '"' + (req.status === st ? ' selected' : '') + '>' + DARA.escapeHtml(DARA.i18n.translateStatus(st)) + '</option>';
       }).join('');
 
       return (
         '<tr>' +
-          '<td><strong>' + DARA.escapeHtml(req.reference) + '</strong></td>' +
+          '<td><strong class="bidi-ltr">' + DARA.escapeHtml(req.reference) + '</strong></td>' +
           '<td>' +
-            '<div><strong>' + DARA.escapeHtml(req.customerName) + '</strong></div>' +
-            '<div style="font-size:var(--text-xs);color:var(--color-charcoal-muted);">' + DARA.escapeHtml(req.customerEmail) + '</div>' +
+            '<div><strong>' + DARA.escapeHtml(locReq.customerName) + '</strong></div>' +
+            '<div class="bidi-ltr" style="font-size:var(--text-xs);color:var(--color-charcoal-muted);">' + DARA.escapeHtml(req.customerEmail) + '</div>' +
           '</td>' +
-          '<td>' + DARA.escapeHtml(req.propertyTitle) + '</td>' +
-          '<td>' + DARA.escapeHtml(req.submittedAt) + '</td>' +
+          '<td>' + DARA.escapeHtml(locReq.propertyTitle) + '</td>' +
+          '<td><span class="bidi-ltr">' + DARA.escapeHtml(req.submittedAt) + '</span></td>' +
           '<td>' +
-            '<span class="badge ' + DARA.adminShell.statusBadgeClass(req.status) + '">' + DARA.escapeHtml(req.status) + '</span>' +
+            '<span class="badge ' + DARA.adminShell.statusBadgeClass(req.status) + '">' + DARA.escapeHtml(DARA.i18n.translateStatus(req.status)) + '</span>' +
           '</td>' +
           '<td>' +
             '<div style="display:flex;align-items:center;gap:0.5rem;">' +
-              '<select class="form-control" style="padding:0.4rem 0.6rem;font-size:var(--text-xs);width:auto;" aria-label="Update status for ' + DARA.escapeHtml(req.reference) + '" data-status-select="' + DARA.escapeHtml(req.id) + '">' +
+              '<select class="form-control" style="padding:0.4rem 0.6rem;font-size:var(--text-xs);width:auto;" aria-label="' + DARA.escapeHtml(t('req.thActions') + ' ' + req.reference) + '" data-status-select="' + DARA.escapeHtml(req.id) + '">' +
                 optionsHtml +
               '</select>' +
-              '<button type="button" class="icon-action-btn" data-view-req="' + DARA.escapeHtml(req.id) + '" title="Inspect Request Details" aria-label="Inspect ' + DARA.escapeHtml(req.reference) + '">' +
+              '<button type="button" class="icon-action-btn" data-view-req="' + DARA.escapeHtml(req.id) + '" title="' + DARA.escapeHtml(t('req.inspectTitle')) + '" aria-label="' + DARA.escapeHtml(t('req.inspectTitle') + ' ' + req.reference) + '">' +
                 '<i data-lucide="file-text" aria-hidden="true"></i>' +
               '</button>' +
             '</div>' +
@@ -89,7 +95,10 @@
       var nextStatus = select.value;
       DARA.services.requests.updateStatus(id, nextStatus).then(function (updated) {
         if (updated) {
-          DARA.ui.toast('Ownership request ' + updated.reference + ' status set to ' + nextStatus + '.', 'success');
+          DARA.ui.toast(DARA.i18n.t('req.toastStatus', {
+            ref: updated.reference,
+            status: DARA.i18n.translateStatus(nextStatus)
+          }), 'success');
           loadAndRender();
         }
       });
@@ -102,24 +111,29 @@
       var req = requests.find(function (r) { return r.id === id; });
       if (!req) return;
 
+      var t = DARA.i18n.t.bind(DARA.i18n);
+      var locReq = DARA.i18n.localizeRequest(req);
+
       DARA.ui.openModal({
         eyebrow: req.reference,
-        title: 'Ownership Request Dossier',
+        title: t('req.modalTitle'),
         contentHtml:
           '<div style="display:grid;gap:0.85rem;font-size:var(--text-sm);">' +
-            '<div><strong>Customer:</strong> ' + DARA.escapeHtml(req.customerName) + '</div>' +
-            '<div><strong>Email:</strong> ' + DARA.escapeHtml(req.customerEmail) + '</div>' +
-            '<div><strong>Telephone:</strong> ' + DARA.escapeHtml(req.customerPhone || 'Not provided') + '</div>' +
-            '<div><strong>Property:</strong> ' + DARA.escapeHtml(req.propertyTitle) + '</div>' +
-            '<div><strong>Acquisition Method:</strong> ' + DARA.escapeHtml(req.financingType || 'Standard') + '</div>' +
-            '<div><strong>Submitted:</strong> ' + DARA.escapeHtml(req.submittedAt) + '</div>' +
-            '<div><strong>Current Status:</strong> <span class="badge ' + DARA.adminShell.statusBadgeClass(req.status) + '">' + DARA.escapeHtml(req.status) + '</span></div>' +
+            '<div><strong>' + DARA.escapeHtml(t('req.lblCustomer')) + '</strong> ' + DARA.escapeHtml(locReq.customerName) + '</div>' +
+            '<div><strong>' + DARA.escapeHtml(t('req.lblEmail')) + '</strong> <span class="bidi-ltr">' + DARA.escapeHtml(req.customerEmail) + '</span></div>' +
+            '<div><strong>' + DARA.escapeHtml(t('req.lblPhone')) + '</strong> <span class="bidi-ltr">' + DARA.escapeHtml(req.customerPhone || t('req.notProvided')) + '</span></div>' +
+            '<div><strong>' + DARA.escapeHtml(t('req.lblProp')) + '</strong> ' + DARA.escapeHtml(locReq.propertyTitle) + '</div>' +
+            '<div><strong>' + DARA.escapeHtml(t('req.lblMethod')) + '</strong> ' + DARA.escapeHtml(locReq.financingType || t('modal.finStandard')) + '</div>' +
+            '<div><strong>' + DARA.escapeHtml(t('req.lblSubmitted')) + '</strong> <span class="bidi-ltr">' + DARA.escapeHtml(req.submittedAt) + '</span></div>' +
+            '<div><strong>' + DARA.escapeHtml(t('req.lblStatus')) + '</strong> <span class="badge ' + DARA.adminShell.statusBadgeClass(req.status) + '">' + DARA.escapeHtml(DARA.i18n.translateStatus(req.status)) + '</span></div>' +
             '<div style="padding:0.9rem;background:var(--color-ivory-light);border:var(--border-hairline);">' +
-              '<div style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.1em;color:var(--color-charcoal-muted);margin-bottom:0.35rem;">Client Notes</div>' +
-              DARA.escapeHtml(req.notes || 'No additional notes provided.') +
+              '<div style="font-size:var(--text-xs);text-transform:uppercase;color:var(--color-charcoal-muted);margin-bottom:0.35rem;">' + DARA.escapeHtml(t('req.lblNotes')) + '</div>' +
+              DARA.escapeHtml(locReq.notes || t('req.noNotes')) +
             '</div>' +
           '</div>'
       });
     });
   });
+
+  global.addEventListener('dara:lang-changed', renderTable);
 })(window);

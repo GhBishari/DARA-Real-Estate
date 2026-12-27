@@ -6,7 +6,15 @@
 
   var DARA = global.DARA = global.DARA || {};
 
+  function renderSwitcher() {
+    var host = document.getElementById('login-lang-switcher');
+    if (host && DARA.i18n) {
+      host.innerHTML = DARA.i18n.renderSwitcherHtml(true);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    renderSwitcher();
     var form = document.getElementById('admin-login-form');
     var quickBtn = document.getElementById('quick-demo-login');
     var errorBanner = document.getElementById('login-error-banner');
@@ -25,6 +33,7 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      var t = DARA.i18n.t.bind(DARA.i18n);
       var emailInput = document.getElementById('login-email');
       var passInput = document.getElementById('login-passcode');
       var email = (emailInput.value || '').trim();
@@ -40,12 +49,12 @@
 
       var valid = true;
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        emailErr.textContent = 'Please enter a valid email address.';
+        emailErr.textContent = t('login.errEmail');
         emailInput.classList.add('is-invalid');
         valid = false;
       }
       if (passcode.length < 4) {
-        passErr.textContent = 'Please enter at least 4 characters.';
+        passErr.textContent = t('login.errPass');
         passInput.classList.add('is-invalid');
         valid = false;
       }
@@ -54,7 +63,7 @@
         errorBanner.innerHTML =
           '<div class="alert alert--error" role="alert" style="margin-bottom:1rem;">' +
             '<i data-lucide="alert-circle" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;"></i>' +
-            '<div>Please complete the highlighted sign-in fields.</div>' +
+            '<div>' + DARA.escapeHtml(t('login.errBanner')) + '</div>' +
           '</div>';
         DARA.refreshIcons();
         return;
@@ -67,6 +76,26 @@
       global.location.href = 'dashboard.html';
     });
 
+    DARA.refreshIcons();
+  });
+
+  global.addEventListener('dara:lang-changed', function () {
+    renderSwitcher();
+    var form = document.getElementById('admin-login-form');
+    if (form) {
+      var emailErr = form.querySelector('[data-error-for="email"]');
+      var passErr = form.querySelector('[data-error-for="passcode"]');
+      var banner = document.getElementById('login-error-banner');
+      if (emailErr && emailErr.textContent) emailErr.textContent = DARA.i18n.t('login.errEmail');
+      if (passErr && passErr.textContent) passErr.textContent = DARA.i18n.t('login.errPass');
+      if (banner && banner.innerHTML.trim()) {
+        banner.innerHTML =
+          '<div class="alert alert--error" role="alert" style="margin-bottom:1rem;">' +
+            '<i data-lucide="alert-circle" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;"></i>' +
+            '<div>' + DARA.escapeHtml(DARA.i18n.t('login.errBanner')) + '</div>' +
+          '</div>';
+      }
+    }
     DARA.refreshIcons();
   });
 })(window);
