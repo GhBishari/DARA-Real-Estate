@@ -7,44 +7,68 @@
   var DARA = global.DARA = global.DARA || {};
 
   function loadAndRender() {
-    Promise.all([
+    var t = DARA.i18n.t.bind(DARA.i18n);
+
+    var localPromise = Promise.all([
       DARA.services.properties.listAll(),
-      DARA.services.requests.list(),
       DARA.services.customers.list(),
       DARA.services.activities.list()
-    ]).then(function (results) {
-      var properties = results[0];
-      var requests = results[1];
-      var customers = results[2];
-      var activities = results[3];
-      var t = DARA.i18n.t.bind(DARA.i18n);
+    ]);
+
+    var requestsPromise = DARA.services.requests.list().then(
+      function (items) {
+        return { ok: true, items: items };
+      },
+      function (err) {
+        return { ok: false, error: err };
+      }
+    );
+
+    Promise.all([localPromise, requestsPromise]).then(function (all) {
+      var properties = all[0][0];
+      var customers = all[0][1];
+      var activities = all[0][2];
+      var reqOutcome = all[1];
 
       var publishedCount = properties.filter(function (p) { return p.status === 'Published'; }).length;
-      var pendingRequests = requests.filter(function (r) {
-        return r.status === 'New' || r.status === 'Under Review';
-      }).length;
-
       document.getElementById('kpi-total-properties').textContent = String(properties.length);
       document.getElementById('kpi-published-properties').textContent = String(publishedCount);
-      document.getElementById('kpi-pending-requests').textContent = String(pendingRequests);
       document.getElementById('kpi-total-customers').textContent = String(customers.length);
 
+      var pendingEl = document.getElementById('kpi-pending-requests');
       var reqBody = document.getElementById('recent-requests-tbody');
-      if (reqBody) {
-        var recentReqs = requests.slice(0, 5);
-        reqBody.innerHTML = recentReqs.length
-          ? recentReqs.map(function (req) {
-              var locReq = DARA.i18n.localizeRequest(req);
-              return (
-                '<tr>' +
-                  '<td><strong>' + DARA.escapeHtml(locReq.customerName) + '</strong><div class="bidi-ltr" style="font-size:var(--text-xs);color:var(--color-charcoal-muted);">' + DARA.escapeHtml(req.reference) + '</div></td>' +
-                  '<td>' + DARA.escapeHtml(locReq.propertyTitle) + '</td>' +
-                  '<td><span class="bidi-ltr">' + DARA.escapeHtml(req.submittedAt) + '</span></td>' +
-                  '<td><span class="badge ' + DARA.adminShell.statusBadgeClass(req.status) + '">' + DARA.escapeHtml(DARA.i18n.translateStatus(req.status)) + '</span></td>' +
-                '</tr>'
-              );
-            }).join('')
-          : '<tr><td colspan="4" style="text-align:center;color:var(--color-charcoal-muted);">' + DARA.escapeHtml(t('dash.noRequests')) + '</td></tr>';
+
+      if (!reqOutcome.ok) {
+        if (pendingEl) pendingEl.textContent = '\u2014';
+        if (reqBody) {
+          reqBody.innerHTML =
+            '<tr><td colspan="4" style="text-align:center;color:var(--color-danger);">' +
+              DARA.escapeHtml(t('dash.requestsErrorRow')) +
+            '</td></tr>';
+        }
+      } else {
+        var requests = reqOutcome.items || [];
+        var pendingRequests = requests.filter(function (r) {
+          return r.status === 'New' || r.status === 'Under Review';
+        }).length;
+        if (pendingEl) pendingEl.textContent = String(pendingRequests);
+
+        if (reqBody) {
+          var recentReqs = requests.slice(0, 5);
+          reqBody.innerHTML = recentReqs.length
+            ? recentReqs.map(function (req) {
+                var locReq = DARA.i18n.localizeRequest(req);
+                return (
+                  '<tr>' +
+                    '<td><strong>' + DARA.escapeHtml(locReq.customerName) + '</strong><div class="bidi-ltr" style="font-size:var(--text-xs);color:var(--color-charcoal-muted);">' + DARA.escapeHtml(req.reference) + '</div></td>' +
+                    '<td>' + DARA.escapeHtml(locReq.propertyTitle) + '</td>' +
+                    '<td><span class="bidi-ltr">' + DARA.escapeHtml(req.submittedAt) + '</span></td>' +
+                    '<td><span class="badge ' + DARA.adminShell.statusBadgeClass(req.status) + '">' + DARA.escapeHtml(DARA.i18n.translateStatus(req.status)) + '</span></td>' +
+                  '</tr>'
+                );
+              }).join('')
+            : '<tr><td colspan="4" style="text-align:center;color:var(--color-charcoal-muted);">' + DARA.escapeHtml(t('dash.noRequests')) + '</td></tr>';
+        }
       }
 
       var activityHost = document.getElementById('recent-activity-list');
@@ -70,6 +94,10 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', loadAndRender);
-  global.addEventListener('dara:lang-changed', loadAndRender);
+  document.addEventListener('DOMContentLoaded', function () {
+    DARA.adminShell.whenAuthorized(function () {
+      loadAndRender();
+      global.addEventListener('dara:lang-changed', loadAndRender);
+    });
+  });
 })(window);

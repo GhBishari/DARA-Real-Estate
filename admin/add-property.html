@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
+  <script>try{if(localStorage.getItem('dara_re_v1_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}document.documentElement.setAttribute('data-admin-auth','checking');}catch(e){document.documentElement.setAttribute('data-admin-auth','checking');}</script>
   <title>Add Property — DARA Private Office</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +26,8 @@
   <script defer src="../js/components/ui-feedback.js"></script>
   <script defer src="../js/components/admin-shell.js"></script>
   <script defer src="../js/pages/admin-property-form.js"></script>
+  <script type="module" src="../js/services/firebase-init.js"></script>
+  <script type="module" src="../js/services/firebase-auth.js"></script>
 </head>
 <body class="admin-body" data-root=".." data-admin-page="add-property" data-title-key="title.adminAddProperty">
   <div class="admin-shell" id="admin-app">

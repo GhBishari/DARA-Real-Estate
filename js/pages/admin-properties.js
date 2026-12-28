@@ -99,7 +99,7 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function initPage() {
     loadAndRender();
 
     ['admin-prop-search', 'admin-prop-type', 'admin-prop-status'].forEach(function (id) {
@@ -146,7 +146,11 @@
         }
       });
     }
-  });
 
-  global.addEventListener('dara:lang-changed', renderTable);
+    global.addEventListener('dara:lang-changed', renderTable);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    DARA.adminShell.whenAuthorized(initPage);
+  });
 })(window);

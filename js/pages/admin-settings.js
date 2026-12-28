@@ -6,9 +6,37 @@
 
   var DARA = global.DARA = global.DARA || {};
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function syncFirebaseEnvironmentCopy() {
+    if (!DARA.config || !DARA.config.firebase || DARA.config.firebase.enabled !== true) {
+      return;
+    }
+
+    var modeEl = document.querySelector('[data-i18n-html="set.storageMode"]');
+    var descEl = document.querySelector('[data-i18n-html="set.envDesc"]');
+    var serverBadge = document.querySelector('[data-i18n="set.badgeServer"]');
+    var validationBadge = document.querySelector('[data-i18n="set.badgeValidation"]');
+
+    if (modeEl) modeEl.setAttribute('data-i18n-html', 'set.storageModeFirebase');
+    if (descEl) descEl.setAttribute('data-i18n-html', 'set.envDescFirebase');
+    if (validationBadge) {
+      validationBadge.setAttribute('data-i18n', 'set.badgeAuth');
+      validationBadge.className = 'badge badge--success';
+    }
+    if (serverBadge) {
+      serverBadge.setAttribute('data-i18n', 'set.badgeFirestore');
+      serverBadge.className = 'badge badge--success';
+    }
+
+    if (DARA.i18n) {
+      DARA.i18n.applyPageTranslations(document);
+    }
+  }
+
+  function initPage() {
     var form = document.getElementById('admin-settings-form');
     var resetBtn = document.getElementById('btn-reset-demo-data');
+
+    syncFirebaseEnvironmentCopy();
 
     DARA.services.settings.get().then(function (settings) {
       if (!form) return;
@@ -55,5 +83,9 @@
         });
       });
     }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    DARA.adminShell.whenAuthorized(initPage);
   });
 })(window);

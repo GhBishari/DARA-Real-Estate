@@ -54,7 +54,7 @@
     }).join('');
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function initPage() {
     var form = document.getElementById('admin-property-form');
     if (!form) return;
 
@@ -190,7 +190,11 @@
         }, 650);
       });
     });
-  });
 
-  global.addEventListener('dara:lang-changed', renderEditSelector);
+    global.addEventListener('dara:lang-changed', renderEditSelector);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    DARA.adminShell.whenAuthorized(initPage);
+  });
 })(window);

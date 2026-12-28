@@ -103,7 +103,7 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function initPage() {
     loadAndRender();
 
     var addBtn = document.getElementById('btn-add-category');
@@ -135,7 +135,11 @@
         });
       }
     });
-  });
 
-  global.addEventListener('dara:lang-changed', render);
+    global.addEventListener('dara:lang-changed', render);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    DARA.adminShell.whenAuthorized(initPage);
+  });
 })(window);

@@ -1,11 +1,29 @@
 /**
- * DARA Real Estate — Shared Admin Sidebar, Topbar & Workspace Notice Component
+ * DARA Real Estate — Shared Admin Sidebar, Topbar, Auth Gate & Session Guard
  */
 (function (global) {
   'use strict';
 
   var DARA = global.DARA = global.DARA || {};
   var escapeBound = false;
+  var authObserverUnsub = null;
+  var currentGateState = null; // null | { type: 'checking' | 'unavailable' | 'network-error' }
+  var resolvedAuthInfo = null;
+  var resolveGate;
+  var authGatePromise = new Promise(function (resolve) {
+    resolveGate = resolve;
+  });
+
+  function isFirebaseMode() {
+    return Boolean(DARA.config && DARA.config.firebase && DARA.config.firebase.enabled === true);
+  }
+
+  function settleGate(info) {
+    if (!resolvedAuthInfo) {
+      resolvedAuthInfo = info;
+      resolveGate(info);
+    }
+  }
 
   function navItems() {
     var t = DARA.i18n.t.bind(DARA.i18n);
@@ -30,6 +48,72 @@
     ];
   }
 
+  function removeAuthGate() {
+    currentGateState = null;
+    var existing = document.getElementById('admin-auth-gate');
+    if (existing && existing.parentNode) {
+      existing.parentNode.removeChild(existing);
+    }
+  }
+
+  function renderAuthGate(type) {
+    currentGateState = { type: type };
+    var t = DARA.i18n.t.bind(DARA.i18n);
+    var host = document.getElementById('admin-auth-gate');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'admin-auth-gate';
+      host.className = 'admin-auth-gate';
+      document.body.appendChild(host);
+    }
+
+    var isChecking = type === 'checking';
+    var eyebrowKey = isChecking ? 'auth.checkingEyebrow' : 'auth.deniedEyebrow';
+    var titleKey = isChecking
+      ? 'auth.checkingTitle'
+      : (type === 'network-error' ? 'auth.networkTitle' : 'auth.unavailableTitle');
+    var descKey = isChecking
+      ? 'auth.checkingDesc'
+      : (type === 'network-error' ? 'auth.networkDesc' : 'auth.unavailableDesc');
+
+    var actionsHtml = isChecking
+      ? ''
+      : (
+        '<div class="admin-auth-gate__actions">' +
+          '<button type="button" class="btn btn--primary btn--sm" id="gate-retry-btn">' + DARA.escapeHtml(t('auth.retryBtn')) + '</button>' +
+          '<a href="index.html" class="btn btn--outline btn--sm">' + DARA.escapeHtml(t('auth.goLoginBtn')) + '</a>' +
+          '<a href="../index.html" class="btn btn--outline btn--sm">' + DARA.escapeHtml(t('auth.goPublicBtn')) + '</a>' +
+        '</div>'
+      );
+
+    host.innerHTML =
+      '<div class="admin-auth-gate__card" role="' + (isChecking ? 'status' : 'alert') + '">' +
+        '<div class="admin-auth-gate__top">' +
+          '<div style="display:flex;align-items:center;gap:0.65rem;">' +
+            DARA.getBrandMarkSvg() +
+            '<span class="eyebrow" style="margin:0;">' + DARA.escapeHtml(t(eyebrowKey)) + '</span>' +
+          '</div>' +
+          DARA.i18n.renderSwitcherHtml(true) +
+        '</div>' +
+        '<h1 class="admin-auth-gate__title">' + DARA.escapeHtml(t(titleKey)) + '</h1>' +
+        '<p class="admin-auth-gate__desc">' + DARA.escapeHtml(t(descKey)) + '</p>' +
+        actionsHtml +
+      '</div>';
+
+    var retryBtn = document.getElementById('gate-retry-btn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', function () {
+        if (DARA.firebaseAuth && DARA.firebase && DARA.firebase.isReady()) {
+          verifyFirebaseSession();
+        } else {
+          global.location.reload();
+        }
+      });
+    }
+
+    DARA.refreshIcons();
+  }
+
   DARA.adminShell = {
     statusBadgeClass: function (status) {
       var map = {
@@ -48,10 +132,53 @@
         Rejected: 'badge--danger'
       };
       return map[status] || 'badge--ivory';
+    },
+
+    whenAuthorized: function (callback) {
+      return authGatePromise.then(function (info) {
+        if (info && info.authorized && typeof callback === 'function') {
+          callback(info);
+        }
+        return info;
+      });
+    },
+
+    getSessionInfo: function () {
+      return resolvedAuthInfo;
     }
   };
 
+  function handleFirebaseSignOut(triggerEl) {
+    if (triggerEl) {
+      triggerEl.disabled = true;
+      var span = triggerEl.querySelector('span');
+      if (span) span.textContent = DARA.i18n.t('admin.signingOut');
+    }
+
+    if (typeof authObserverUnsub === 'function') {
+      authObserverUnsub();
+      authObserverUnsub = null;
+    }
+
+    document.documentElement.setAttribute('data-admin-auth', 'denied');
+
+    var signOutPromise = (DARA.firebaseAuth && typeof DARA.firebaseAuth.signOut === 'function')
+      ? DARA.firebaseAuth.signOut()
+      : Promise.resolve();
+
+    signOutPromise.catch(function (err) {
+      console.error('[DARA Auth] Sign out error:', err);
+      DARA.ui.toast(DARA.i18n.t('auth.signOutError'), 'error');
+    }).finally(function () {
+      global.location.replace('index.html?reason=signed-out');
+    });
+  }
+
   function renderAdminShell() {
+    if (!resolvedAuthInfo || !resolvedAuthInfo.authorized) {
+      return;
+    }
+
     var shell = document.getElementById('admin-app');
     if (!shell) return;
 
@@ -70,12 +197,18 @@
     };
     var pageTitle = t(titleMap[activeKey] || 'admin.navDashboard');
 
-    var demoOperator = DARA.storage.get(DARA.config.storageKeys.adminSessionLabel, {
-      operatorEmail: 'Advisor'
-    });
-    var opName = (demoOperator.operatorEmail === 'Private Office' || demoOperator.operatorEmail === 'Advisor')
-      ? t('brand.officeSub')
-      : demoOperator.operatorEmail;
+    var firebaseActive = resolvedAuthInfo.mode === 'firebase';
+    var opName = '';
+    if (firebaseActive) {
+      opName = resolvedAuthInfo.email || t('brand.officeSub');
+    } else {
+      var demoOperator = DARA.storage.get(DARA.config.storageKeys.adminSessionLabel, {
+        operatorEmail: 'Advisor'
+      });
+      opName = (demoOperator.operatorEmail === 'Private Office' || demoOperator.operatorEmail === 'Advisor')
+        ? t('brand.officeSub')
+        : demoOperator.operatorEmail;
+    }
 
     var navHtml = navItems().map(function (section) {
       var links = section.items.map(function (item) {
@@ -96,6 +229,20 @@
     var wasOpen = oldSidebar && oldSidebar.classList.contains('is-open');
     if (oldSidebar && oldSidebar.parentNode) oldSidebar.parentNode.removeChild(oldSidebar);
     if (oldBackdrop && oldBackdrop.parentNode) oldBackdrop.parentNode.removeChild(oldBackdrop);
+
+    var footerExitHtml = firebaseActive
+      ? (
+        '<button type="button" class="admin-nav-link" id="admin-demo-exit">' +
+          '<i data-lucide="log-out" aria-hidden="true"></i>' +
+          '<span>' + DARA.escapeHtml(t('admin.signOut')) + '</span>' +
+        '</button>'
+      )
+      : (
+        '<a href="index.html" class="admin-nav-link" id="admin-demo-exit">' +
+          '<i data-lucide="log-out" aria-hidden="true"></i>' +
+          '<span>' + DARA.escapeHtml(t('admin.returnSignIn')) + '</span>' +
+        '</a>'
+      );
 
     var sidebar = document.createElement('aside');
     sidebar.className = 'admin-sidebar' + (wasOpen ? ' is-open' : '');
@@ -120,15 +267,19 @@
           '<i data-lucide="external-link" aria-hidden="true"></i>' +
           '<span>' + DARA.escapeHtml(t('admin.viewPublicSite')) + '</span>' +
         '</a>' +
-        '<a href="index.html" class="admin-nav-link" id="admin-demo-exit">' +
-          '<i data-lucide="log-out" aria-hidden="true"></i>' +
-          '<span>' + DARA.escapeHtml(t('admin.returnSignIn')) + '</span>' +
-        '</a>' +
+        footerExitHtml +
       '</div>';
 
     var backdrop = document.createElement('div');
     backdrop.className = 'admin-sidebar-backdrop' + (wasOpen ? ' is-open' : '');
     backdrop.id = 'admin-sidebar-backdrop';
+
+    var badgeText = firebaseActive
+      ? opName
+      : t('admin.workspaceBadge', { name: opName });
+    var badgeTitle = firebaseActive
+      ? t('admin.verifiedAdminBadgeTitle')
+      : t('admin.workspaceBadgeTitle');
 
     var topbarHost = document.getElementById('admin-topbar');
     if (topbarHost) {
@@ -144,8 +295,8 @@
         '</div>' +
         '<div class="admin-topbar__right">' +
           DARA.i18n.renderSwitcherHtml(true) +
-          '<span class="badge badge--gold" title="' + DARA.escapeHtml(t('admin.workspaceBadgeTitle')) + '">' +
-            DARA.escapeHtml(t('admin.workspaceBadge', { name: opName })) +
+          '<span class="badge badge--gold admin-auth-email-badge' + (firebaseActive ? ' bidi-ltr' : '') + '" title="' + DARA.escapeHtml(badgeTitle) + '">' +
+            DARA.escapeHtml(badgeText) +
           '</span>' +
           '<a href="add-property.html" class="btn btn--primary btn--sm">' +
             '<i data-lucide="plus" aria-hidden="true"></i>' +
@@ -159,7 +310,7 @@
       bannerHost.innerHTML =
         '<div class="demo-notice">' +
           '<i data-lucide="info" aria-hidden="true" style="width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--color-gold-accessible);"></i>' +
-          '<div>' + t('admin.banner') + '</div>' +
+          '<div>' + t(firebaseActive ? 'admin.firebaseBanner' : 'admin.banner') + '</div>' +
         '</div>';
     }
 
@@ -168,6 +319,7 @@
 
     var toggleBtn = document.getElementById('admin-menu-toggle');
     var closeBtn = document.getElementById('admin-sidebar-close');
+    var exitBtn = document.getElementById('admin-demo-exit');
 
     function setSidebar(open) {
       sidebar.classList.toggle('is-open', open);
@@ -178,6 +330,12 @@
     if (toggleBtn) toggleBtn.addEventListener('click', function () { setSidebar(true); });
     if (closeBtn) closeBtn.addEventListener('click', function () { setSidebar(false); });
     backdrop.addEventListener('click', function () { setSidebar(false); });
+
+    if (firebaseActive && exitBtn) {
+      exitBtn.addEventListener('click', function () {
+        handleFirebaseSignOut(exitBtn);
+      });
+    }
 
     if (!escapeBound) {
       escapeBound = true;
@@ -194,6 +352,90 @@
     DARA.refreshIcons();
   }
 
-  document.addEventListener('DOMContentLoaded', renderAdminShell);
-  global.addEventListener('dara:lang-changed', renderAdminShell);
+  function verifyFirebaseSession() {
+    document.documentElement.setAttribute('data-admin-auth', 'checking');
+    renderAuthGate('checking');
+
+    if (!DARA.firebase || !DARA.firebase.isReady() || !DARA.firebaseAuth) {
+      document.documentElement.setAttribute('data-admin-auth', 'denied');
+      renderAuthGate('unavailable');
+      settleGate({ mode: 'firebase', authorized: false, reason: 'unavailable' });
+      return;
+    }
+
+    DARA.firebaseAuth.requireAdmin(true).then(function (result) {
+      if (result && result.ok && result.isAdmin) {
+        removeAuthGate();
+        document.documentElement.setAttribute('data-admin-auth', 'authorized');
+
+        if (!authObserverUnsub) {
+          authObserverUnsub = DARA.firebaseAuth.onAuthChange(function (nextUser) {
+            if (!nextUser) {
+              document.documentElement.setAttribute('data-admin-auth', 'denied');
+              global.location.replace('index.html?reason=signed-out');
+              return;
+            }
+            DARA.firebaseAuth.verifyAdminClaim(nextUser, false).then(function (recheck) {
+              if (!recheck || !recheck.ok) {
+                document.documentElement.setAttribute('data-admin-auth', 'denied');
+                global.location.replace('index.html?reason=unauthorized');
+              }
+            });
+          });
+        }
+
+        settleGate({
+          mode: 'firebase',
+          authorized: true,
+          email: result.email || (result.user && result.user.email) || '',
+          uid: result.uid,
+          user: result.user,
+          claims: result.claims
+        });
+        renderAdminShell();
+        return;
+      }
+
+      document.documentElement.setAttribute('data-admin-auth', 'denied');
+
+      if (result && result.reason === 'unauthenticated') {
+        global.location.replace('index.html');
+        settleGate({ mode: 'firebase', authorized: false, reason: 'unauthenticated' });
+        return;
+      }
+
+      if (result && result.reason === 'not-admin') {
+        global.location.replace('index.html?reason=unauthorized');
+        settleGate({ mode: 'firebase', authorized: false, reason: 'not-admin' });
+        return;
+      }
+
+      renderAuthGate((result && result.reason === 'network-error') ? 'network-error' : 'unavailable');
+      settleGate({
+        mode: 'firebase',
+        authorized: false,
+        reason: (result && result.reason) || 'unavailable'
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!isFirebaseMode()) {
+      removeAuthGate();
+      document.documentElement.setAttribute('data-admin-auth', 'authorized');
+      settleGate({ mode: 'local', authorized: true, email: null });
+      renderAdminShell();
+      return;
+    }
+
+    verifyFirebaseSession();
+  });
+
+  global.addEventListener('dara:lang-changed', function () {
+    if (resolvedAuthInfo && resolvedAuthInfo.authorized) {
+      renderAdminShell();
+    } else if (currentGateState) {
+      renderAuthGate(currentGateState.type);
+    }
+  });
 })(window);

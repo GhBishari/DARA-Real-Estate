@@ -49,7 +49,7 @@
     DARA.refreshIcons();
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function initPage() {
     DARA.services.customers.list().then(function (items) {
       customers = items;
       render();
@@ -82,7 +82,11 @@
           '</div>'
       });
     });
-  });
 
-  global.addEventListener('dara:lang-changed', render);
+    global.addEventListener('dara:lang-changed', render);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    DARA.adminShell.whenAuthorized(initPage);
+  });
 })(window);

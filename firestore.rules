@@ -1,11 +1,20 @@
 rules_version = '2';
 
 // DARA Real Estate — Cloud Firestore Security Rules
-// Default-deny policy: all reads, updates, deletes, and other collections are blocked.
-// Public visitors may only create strictly validated ownership request documents.
+// Default-deny policy: all unrelated collections and deletions are blocked.
+// Public visitors may only create strictly validated ownership requests.
+// Verified administrators (custom claim admin == true) may read/list requests
+// and update only the request status field.
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Verify that the caller has a Firebase Auth ID token containing custom claim admin == true.
+    function isAdmin() {
+      return request.auth != null
+        && 'admin' in request.auth.token
+        && request.auth.token.admin == true;
+    }
 
     // Validate that a field is a string whose length stays within [minLen, maxLen]
     // and whose trimmed value meets the minimum non-whitespace length.
@@ -78,12 +87,29 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
-    // Ownership Requests: write-once creation by public visitors only.
-    // Reads, listing, updates, and deletions remain completely disabled until
-    // authenticated admin verification is implemented.
+    // Enforce that administrator updates touch only the status field with an allowed value.
+    function isValidOwnershipStatusUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && 'status' in request.resource.data
+        && request.resource.data.status is string
+        && request.resource.data.status in [
+          'New',
+          'Under Review',
+          'Approved',
+          'Rejected'
+        ];
+    }
+
+    // Ownership Requests:
+    // - create: public visitors may submit strictly validated new requests.
+    // - get, list: restricted to verified administrators (admin == true claim).
+    // - update: restricted to verified administrators, updating status only.
+    // - delete: denied for everyone.
     match /ownershipRequests/{requestId} {
       allow create: if isValidOwnershipRequest(request.resource.data);
-      allow get, list, update, delete: if false;
+      allow get, list: if isAdmin();
+      allow update: if isAdmin() && isValidOwnershipStatusUpdate();
+      allow delete: if false;
     }
 
     // Deny all access to every other collection and nested subcollection by default.

@@ -123,6 +123,15 @@
 
   var RequestService = {
     list: function () {
+      var fbConfig = DARA.config && DARA.config.firebase;
+      if (fbConfig && fbConfig.enabled === true) {
+        if (!DARA.firebaseAdminRequests || typeof DARA.firebaseAdminRequests.list !== 'function') {
+          var unavailableErr = new Error('Cloud Firestore admin requests service is unavailable.');
+          unavailableErr.code = 'firebase-unavailable';
+          return Promise.reject(unavailableErr);
+        }
+        return DARA.firebaseAdminRequests.list();
+      }
       return Promise.resolve(resolveSeed(DARA.config.storageKeys.requests, DARA.demoRequests || []));
     },
     create: function (payload) {
@@ -157,6 +166,16 @@
       });
     },
     updateStatus: function (id, newStatus) {
+      var fbConfig = DARA.config && DARA.config.firebase;
+      if (fbConfig && fbConfig.enabled === true) {
+        if (!DARA.firebaseAdminRequests || typeof DARA.firebaseAdminRequests.updateStatus !== 'function') {
+          var unavailableErr = new Error('Cloud Firestore admin requests service is unavailable.');
+          unavailableErr.code = 'firebase-unavailable';
+          return Promise.reject(unavailableErr);
+        }
+        return DARA.firebaseAdminRequests.updateStatus(id, newStatus);
+      }
+
       return this.list().then(function (items) {
         var target = items.find(function (r) { return r.id === id; });
         if (!target) return null;

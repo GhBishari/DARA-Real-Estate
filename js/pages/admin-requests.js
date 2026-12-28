@@ -7,6 +7,52 @@
   var DARA = global.DARA = global.DARA || {};
   var requests = [];
   var STATUSES = ['New', 'Under Review', 'Approved', 'Rejected'];
+  var loadErrorKey = null;
+  var feedbackErrorKey = null;
+  var isLoading = false;
+
+  function isFirebaseMode() {
+    return Boolean(DARA.config && DARA.config.firebase && DARA.config.firebase.enabled === true);
+  }
+
+  function mapRequestErrorKey(err, fallbackKey) {
+    var code = err && err.code ? String(err.code) : '';
+    if (code === 'permission-denied' || code === 'auth/unauthorized-admin') return 'req.errPermissionDenied';
+    if (code === 'unavailable' || code === 'firebase-unavailable' || code === 'auth/network-request-failed') return 'req.errUnavailable';
+    if (code === 'firebase-timeout') return 'req.errTimeout';
+    if (code === 'not-found') return 'req.errNotFound';
+    return fallbackKey;
+  }
+
+  function renderFeedback() {
+    var host = document.getElementById('requests-feedback');
+    if (!host) return;
+    if (!feedbackErrorKey) {
+      host.innerHTML = '';
+      return;
+    }
+
+    var t = DARA.i18n.t.bind(DARA.i18n);
+    var retryHtml = loadErrorKey
+      ? '<button type="button" class="btn btn--outline btn--sm" id="requests-retry-btn">' + DARA.escapeHtml(t('req.retryBtn')) + '</button>'
+      : '';
+
+    host.innerHTML =
+      '<div class="alert alert--error" role="alert">' +
+        '<div style="display:flex;align-items:flex-start;gap:0.65rem;">' +
+          '<i data-lucide="alert-circle" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>' +
+          '<span>' + DARA.escapeHtml(t(feedbackErrorKey)) + '</span>' +
+        '</div>' +
+        retryHtml +
+      '</div>';
+
+    var retryBtn = document.getElementById('requests-retry-btn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', loadAndRender);
+    }
+
+    DARA.refreshIcons();
+  }
 
   function renderTable() {
     var tbody = document.getElementById('requests-tbody');
@@ -14,6 +60,19 @@
     if (!tbody) return;
 
     var t = DARA.i18n.t.bind(DARA.i18n);
+
+    if (isLoading) {
+      if (countEl) countEl.textContent = t('req.loading');
+      tbody.innerHTML = '<tr><td colspan="6" style="padding:2.5rem;text-align:center;color:var(--color-charcoal-muted);">' + DARA.escapeHtml(t('req.loading')) + '</td></tr>';
+      return;
+    }
+
+    if (loadErrorKey) {
+      if (countEl) countEl.textContent = t('req.loadFailedCount');
+      tbody.innerHTML = '<tr><td colspan="6" style="padding:2.5rem;text-align:center;color:var(--color-danger);">' + DARA.escapeHtml(t(loadErrorKey)) + '</td></tr>';
+      return;
+    }
+
     var q = (document.getElementById('requests-search').value || '').trim().toLowerCase();
     var statusFilter = document.getElementById('requests-status-filter').value;
 
@@ -35,7 +94,8 @@
     }
 
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="6" style="padding:2.5rem;text-align:center;color:var(--color-charcoal-muted);">' + DARA.escapeHtml(t('req.empty')) + '</td></tr>';
+      var emptyKey = (!requests.length && isFirebaseMode()) ? 'req.firebaseEmpty' : 'req.empty';
+      tbody.innerHTML = '<tr><td colspan="6" style="padding:2.5rem;text-align:center;color:var(--color-charcoal-muted);">' + DARA.escapeHtml(t(emptyKey)) + '</td></tr>';
       return;
     }
 
@@ -59,7 +119,7 @@
           '</td>' +
           '<td>' +
             '<div style="display:flex;align-items:center;gap:0.5rem;">' +
-              '<select class="form-control" style="padding:0.4rem 0.6rem;font-size:var(--text-xs);width:auto;" aria-label="' + DARA.escapeHtml(t('req.thActions') + ' ' + req.reference) + '" data-status-select="' + DARA.escapeHtml(req.id) + '">' +
+              '<select class="form-control" style="padding:0.4rem 0.6rem;font-size:var(--text-xs);width:auto;" aria-label="' + DARA.escapeHtml(t('req.thActions') + ' ' + req.reference) + '" data-status-select="' + DARA.escapeHtml(req.id) + '" data-prev-status="' + DARA.escapeHtml(req.status) + '">' +
                 optionsHtml +
               '</select>' +
               '<button type="button" class="icon-action-btn" data-view-req="' + DARA.escapeHtml(req.id) + '" title="' + DARA.escapeHtml(t('req.inspectTitle')) + '" aria-label="' + DARA.escapeHtml(t('req.inspectTitle') + ' ' + req.reference) + '">' +
@@ -75,15 +135,30 @@
   }
 
   function loadAndRender() {
+    isLoading = true;
+    loadErrorKey = null;
+    feedbackErrorKey = null;
+    renderFeedback();
+    renderTable();
+
     DARA.services.requests.list().then(function (items) {
-      requests = items;
+      isLoading = false;
+      requests = items || [];
+      loadErrorKey = null;
+      feedbackErrorKey = null;
+      renderFeedback();
+      renderTable();
+    }).catch(function (err) {
+      isLoading = false;
+      requests = [];
+      loadErrorKey = mapRequestErrorKey(err, 'req.errLoadGeneric');
+      feedbackErrorKey = loadErrorKey;
+      renderFeedback();
       renderTable();
     });
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    loadAndRender();
-
+  function bindHandlers() {
     document.getElementById('requests-search').addEventListener('input', renderTable);
     document.getElementById('requests-status-filter').addEventListener('change', renderTable);
 
@@ -91,16 +166,34 @@
     tbody.addEventListener('change', function (e) {
       var select = e.target.closest('[data-status-select]');
       if (!select) return;
+
       var id = select.getAttribute('data-status-select');
+      var targetReq = requests.find(function (r) { return r.id === id; });
+      var prevStatus = (targetReq && targetReq.status) || select.getAttribute('data-prev-status') || 'New';
       var nextStatus = select.value;
+
+      select.disabled = true;
+      feedbackErrorKey = null;
+      renderFeedback();
+
       DARA.services.requests.updateStatus(id, nextStatus).then(function (updated) {
-        if (updated) {
-          DARA.ui.toast(DARA.i18n.t('req.toastStatus', {
-            ref: updated.reference,
-            status: DARA.i18n.translateStatus(nextStatus)
-          }), 'success');
-          loadAndRender();
+        if (!updated) {
+          select.value = prevStatus;
+          select.disabled = false;
+          return;
         }
+        var ref = updated.reference || (targetReq && targetReq.reference) || id;
+        DARA.ui.toast(DARA.i18n.t('req.toastStatus', {
+          ref: ref,
+          status: DARA.i18n.translateStatus(nextStatus)
+        }), 'success');
+        loadAndRender();
+      }).catch(function (err) {
+        select.value = prevStatus;
+        select.disabled = false;
+        feedbackErrorKey = mapRequestErrorKey(err, 'req.errUpdateGeneric');
+        renderFeedback();
+        DARA.ui.toast(DARA.i18n.t(feedbackErrorKey), 'error');
       });
     });
 
@@ -133,7 +226,16 @@
           '</div>'
       });
     });
-  });
+  }
 
-  global.addEventListener('dara:lang-changed', renderTable);
+  document.addEventListener('DOMContentLoaded', function () {
+    DARA.adminShell.whenAuthorized(function () {
+      bindHandlers();
+      loadAndRender();
+      global.addEventListener('dara:lang-changed', function () {
+        renderFeedback();
+        renderTable();
+      });
+    });
+  });
 })(window);
