@@ -591,7 +591,8 @@ html[dir="rtl"] .admin-table th {
 }
 
 html[data-admin-auth="checking"] #admin-app,
-html[data-admin-auth="denied"] #admin-app {
+html[data-admin-auth="denied"] #admin-app,
+html:not([data-login-mode="local"]) #quick-demo-login {
   display: none !important;
 }
 

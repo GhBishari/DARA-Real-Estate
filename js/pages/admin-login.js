@@ -7,11 +7,25 @@
   'use strict';
 
   var DARA = global.DARA = global.DARA || {};
+  var LOCAL_SIGNED_OUT_KEY = 'dara_re_v1_demo_admin_signed_out';
   var bannerState = null; // { variant: 'error' | 'success', key: string }
   var userSubmitted = false;
 
   function isFirebaseMode() {
     return Boolean(DARA.config && DARA.config.firebase && DARA.config.firebase.enabled === true);
+  }
+
+  function isLocalSignedOut() {
+    var params = new URLSearchParams(global.location.search);
+    if (params.get('reason') === 'signed-out' || params.get('reason') === 'unauthorized') {
+      return true;
+    }
+    return Boolean(DARA.storage && DARA.storage.get(LOCAL_SIGNED_OUT_KEY, false));
+  }
+
+  function clearPasswordField() {
+    var passInput = document.getElementById('login-passcode');
+    if (passInput) passInput.value = '';
   }
 
   function renderSwitcher() {
@@ -99,6 +113,7 @@
     var passInput = document.getElementById('login-passcode');
 
     if (firebaseEnabled) {
+      document.documentElement.setAttribute('data-login-mode', 'firebase');
       if (quickBtn && quickBtn.parentNode) {
         quickBtn.parentNode.removeChild(quickBtn);
       }
@@ -109,7 +124,18 @@
         passInput.setAttribute('autocomplete', 'current-password');
       }
     } else {
-      if (quickBtn) quickBtn.removeAttribute('hidden');
+      var allowQuickDemo = !isLocalSignedOut();
+      document.documentElement.setAttribute('data-login-mode', allowQuickDemo ? 'local' : 'local-locked');
+      if (quickBtn) {
+        if (allowQuickDemo) {
+          quickBtn.removeAttribute('hidden');
+        } else {
+          quickBtn.setAttribute('hidden', '');
+          if (quickBtn.parentNode) {
+            quickBtn.parentNode.removeChild(quickBtn);
+          }
+        }
+      }
       if (noticeEl) noticeEl.setAttribute('data-i18n-html', 'login.notice');
       if (passLabel) passLabel.setAttribute('data-i18n', 'login.passcodeLabel');
       if (passInput) {
@@ -123,6 +149,23 @@
     }
   }
 
+  function checkFirebaseAuthOnLogin() {
+    if (!DARA.firebase || !DARA.firebase.isReady() || !DARA.firebaseAuth) {
+      renderBanner('error', 'login.errServiceUnavailable');
+      return;
+    }
+    DARA.firebaseAuth.requireAdmin(true).then(function (result) {
+      if (userSubmitted) return;
+      if (result && result.ok && result.isAdmin) {
+        global.location.replace('dashboard.html');
+        return;
+      }
+      if (result && result.reason === 'not-admin') {
+        renderBanner('error', 'login.errUnauthorizedAdmin');
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     renderSwitcher();
     var firebaseEnabled = isFirebaseMode();
@@ -132,13 +175,24 @@
     var quickBtn = document.getElementById('quick-demo-login');
 
     if (!firebaseEnabled) {
+      if (new URLSearchParams(global.location.search).get('reason') === 'signed-out') {
+        DARA.storage.set(LOCAL_SIGNED_OUT_KEY, true);
+        DARA.storage.remove(DARA.config.storageKeys.adminSessionLabel);
+        renderBanner('success', 'login.infoSignedOut');
+      }
+
       if (quickBtn) {
         quickBtn.addEventListener('click', function () {
+          if (isLocalSignedOut()) {
+            configureLoginMode(false);
+            return;
+          }
+          DARA.storage.remove(LOCAL_SIGNED_OUT_KEY);
           DARA.storage.set(DARA.config.storageKeys.adminSessionLabel, {
             operatorEmail: 'Private Office',
             enteredAt: new Date().toISOString()
           });
-          global.location.href = 'dashboard.html';
+          global.location.replace('dashboard.html');
         });
       }
 
@@ -169,11 +223,12 @@
             return;
           }
 
+          DARA.storage.remove(LOCAL_SIGNED_OUT_KEY);
           DARA.storage.set(DARA.config.storageKeys.adminSessionLabel, {
             operatorEmail: email,
             enteredAt: new Date().toISOString()
           });
-          global.location.href = 'dashboard.html';
+          global.location.replace('dashboard.html');
         });
       }
 
@@ -190,20 +245,7 @@
       renderBanner('success', 'login.infoSignedOut');
     }
 
-    if (!DARA.firebase || !DARA.firebase.isReady() || !DARA.firebaseAuth) {
-      renderBanner('error', 'login.errServiceUnavailable');
-    } else {
-      DARA.firebaseAuth.requireAdmin(true).then(function (result) {
-        if (userSubmitted) return;
-        if (result && result.ok && result.isAdmin) {
-          global.location.replace('dashboard.html');
-          return;
-        }
-        if (result && result.reason === 'not-admin') {
-          renderBanner('error', 'login.errUnauthorizedAdmin');
-        }
-      });
-    }
+    checkFirebaseAuthOnLogin();
 
     if (form) {
       form.addEventListener('submit', function (e) {
@@ -250,6 +292,19 @@
     }
 
     DARA.refreshIcons();
+  });
+
+  global.addEventListener('pageshow', function (e) {
+    var form = document.getElementById('admin-login-form');
+    if (e.persisted) {
+      userSubmitted = false;
+      clearPasswordField();
+      if (form) setSubmitting(form, false);
+      configureLoginMode(isFirebaseMode());
+      if (isFirebaseMode()) {
+        checkFirebaseAuthOnLogin();
+      }
+    }
   });
 
   global.addEventListener('dara:lang-changed', function () {

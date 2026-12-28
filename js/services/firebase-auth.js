@@ -230,7 +230,8 @@ export async function requireAdmin(forceRefresh = true) {
   }
 
   try {
-    var user = await waitForInitialAuthUser();
+    await waitForInitialAuthUser();
+    var user = auth.currentUser;
     return await verifyAdminClaim(user, forceRefresh);
   } catch (err) {
     var reason = isNetworkFailure(err) ? 'network-error' : 'unavailable';

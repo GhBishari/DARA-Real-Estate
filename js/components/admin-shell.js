@@ -5,6 +5,7 @@
   'use strict';
 
   var DARA = global.DARA = global.DARA || {};
+  var LOCAL_SIGNED_OUT_KEY = 'dara_re_v1_demo_admin_signed_out';
   var escapeBound = false;
   var authObserverUnsub = null;
   var currentGateState = null; // null | { type: 'checking' | 'unavailable' | 'network-error' }
@@ -16,6 +17,19 @@
 
   function isFirebaseMode() {
     return Boolean(DARA.config && DARA.config.firebase && DARA.config.firebase.enabled === true);
+  }
+
+  function handleLocalSignOut(triggerEl) {
+    if (triggerEl) {
+      triggerEl.disabled = true;
+      var span = triggerEl.querySelector('span');
+      if (span) span.textContent = DARA.i18n.t('admin.signingOut');
+    }
+    document.documentElement.setAttribute('data-admin-auth', 'denied');
+    resolvedAuthInfo = null;
+    DARA.storage.remove(DARA.config.storageKeys.adminSessionLabel);
+    DARA.storage.set(LOCAL_SIGNED_OUT_KEY, true);
+    global.location.replace('index.html?reason=signed-out');
   }
 
   function settleGate(info) {
@@ -230,19 +244,12 @@
     if (oldSidebar && oldSidebar.parentNode) oldSidebar.parentNode.removeChild(oldSidebar);
     if (oldBackdrop && oldBackdrop.parentNode) oldBackdrop.parentNode.removeChild(oldBackdrop);
 
-    var footerExitHtml = firebaseActive
-      ? (
-        '<button type="button" class="admin-nav-link" id="admin-demo-exit">' +
-          '<i data-lucide="log-out" aria-hidden="true"></i>' +
-          '<span>' + DARA.escapeHtml(t('admin.signOut')) + '</span>' +
-        '</button>'
-      )
-      : (
-        '<a href="index.html" class="admin-nav-link" id="admin-demo-exit">' +
-          '<i data-lucide="log-out" aria-hidden="true"></i>' +
-          '<span>' + DARA.escapeHtml(t('admin.returnSignIn')) + '</span>' +
-        '</a>'
-      );
+    var footerExitHtml = (
+      '<button type="button" class="admin-nav-link" id="admin-demo-exit">' +
+        '<i data-lucide="log-out" aria-hidden="true"></i>' +
+        '<span>' + DARA.escapeHtml(t(firebaseActive ? 'admin.signOut' : 'admin.returnSignIn')) + '</span>' +
+      '</button>'
+    );
 
     var sidebar = document.createElement('aside');
     sidebar.className = 'admin-sidebar' + (wasOpen ? ' is-open' : '');
@@ -331,9 +338,13 @@
     if (closeBtn) closeBtn.addEventListener('click', function () { setSidebar(false); });
     backdrop.addEventListener('click', function () { setSidebar(false); });
 
-    if (firebaseActive && exitBtn) {
+    if (exitBtn) {
       exitBtn.addEventListener('click', function () {
-        handleFirebaseSignOut(exitBtn);
+        if (firebaseActive) {
+          handleFirebaseSignOut(exitBtn);
+        } else {
+          handleLocalSignOut(exitBtn);
+        }
       });
     }
 
@@ -421,6 +432,12 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     if (!isFirebaseMode()) {
+      if (DARA.storage.get(LOCAL_SIGNED_OUT_KEY, false)) {
+        document.documentElement.setAttribute('data-admin-auth', 'denied');
+        global.location.replace('index.html?reason=signed-out');
+        settleGate({ mode: 'local', authorized: false, reason: 'signed-out' });
+        return;
+      }
       removeAuthGate();
       document.documentElement.setAttribute('data-admin-auth', 'authorized');
       settleGate({ mode: 'local', authorized: true, email: null });
@@ -429,6 +446,26 @@
     }
 
     verifyFirebaseSession();
+  });
+
+  // Ensure bfcache snapshots never expose previously rendered admin content on Back button
+  global.addEventListener('pagehide', function () {
+    if (document.getElementById('admin-app')) {
+      document.documentElement.setAttribute('data-admin-auth', 'checking');
+    }
+  });
+
+  global.addEventListener('pageshow', function (e) {
+    if (!document.getElementById('admin-app')) return;
+    if (e.persisted) {
+      document.documentElement.setAttribute('data-admin-auth', 'checking');
+      renderAuthGate('checking');
+      global.location.reload();
+      return;
+    }
+    if (isFirebaseMode() && resolvedAuthInfo && resolvedAuthInfo.authorized) {
+      document.documentElement.setAttribute('data-admin-auth', 'authorized');
+    }
   });
 
   global.addEventListener('dara:lang-changed', function () {
