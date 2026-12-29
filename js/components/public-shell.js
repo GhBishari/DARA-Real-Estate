@@ -27,6 +27,7 @@
     var savedCount = DARA.storage.getFavorites().length;
     var savedUrl = DARA.resolvePath('pages/properties.html') + '?saved=1';
     var exploreUrl = DARA.resolvePath('pages/properties.html');
+    var officeUrl = DARA.resolvePath('admin/index.html');
 
     var linksHtml = navLinks.map(function (item) {
       var activeCls = item.key === activePage ? ' is-active' : '';
@@ -53,6 +54,10 @@
           '<ul class="primary-nav__list">' + linksHtml + '</ul>' +
         '</nav>' +
         '<div class="site-header__actions">' +
+          '<a href="' + officeUrl + '" class="office-login-link" aria-label="' + DARA.escapeHtml(t('a11y.officeLogin')) + '" title="' + DARA.escapeHtml(t('a11y.officeLogin')) + '">' +
+            '<i data-lucide="briefcase" aria-hidden="true"></i>' +
+            '<span class="office-login-link__text">' + DARA.escapeHtml(t('nav.officeLogin')) + '</span>' +
+          '</a>' +
           DARA.i18n.renderSwitcherHtml(true) +
           '<a href="' + savedUrl + '" class="favorites-link" aria-label="' + DARA.escapeHtml(t('a11y.savedLink')) + '">' +
             '<i data-lucide="heart" aria-hidden="true"></i>' +
@@ -96,7 +101,10 @@
       '</div>' +
       '<div style="display:flex; flex-direction:column; gap:0.75rem;">' +
         '<a href="' + savedUrl + '" class="btn btn--outline btn--block">' + DARA.escapeHtml(t('nav.savedFavorites')) + ' (<span data-favorites-badge>' + savedCount + '</span>)</a>' +
-        '<a href="' + DARA.resolvePath('admin/index.html') + '" class="btn btn--primary btn--block">' + DARA.escapeHtml(t('nav.privateOfficePortal')) + '</a>' +
+        '<a href="' + officeUrl + '" class="btn btn--primary btn--block">' +
+          '<i data-lucide="briefcase" aria-hidden="true"></i>' +
+          '<span>' + DARA.escapeHtml(t('nav.privateOfficePortal')) + '</span>' +
+        '</a>' +
       '</div>';
 
     document.body.appendChild(drawerBackdrop);
@@ -164,7 +172,6 @@
               '<li><a href="' + propBase + '">' + DARA.escapeHtml(t('nav.properties')) + '</a></li>' +
               '<li><a href="' + DARA.resolvePath('pages/about.html') + '">' + DARA.escapeHtml(t('footer.aboutLink')) + '</a></li>' +
               '<li><a href="' + DARA.resolvePath('pages/contact.html') + '">' + DARA.escapeHtml(t('footer.contactLink')) + '</a></li>' +
-              '<li><a href="' + DARA.resolvePath('admin/index.html') + '">' + DARA.escapeHtml(t('footer.privateOfficeLink')) + '</a></li>' +
             '</ul>' +
           '</div>' +
           '<div>' +

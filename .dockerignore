@@ -1,0 +1,41 @@
+# Version control & editor metadata
+.git
+.git/
+.gitignore
+.gitattributes
+.vscode/
+
+# Firebase Hosting, Firestore & CLI artifacts
+.firebase
+.firebase/
+.firebaserc
+firebase.json
+firestore.rules
+firestore.indexes.json
+firebase-debug.log
+firebase-debug.*.log
+
+# Other hosting configs & independent PHP/MySQL package
+netlify.toml
+infinityfree-package
+infinityfree-package/
+infinityfree-package.zip
+
+# Server scripts, SQL dumps, archives, logs & secrets
+*.php
+**/*.php
+*.sql
+**/*.sql
+*.zip
+*.log
+.env
+.env*
+**/.env*
+
+# Docker & local orchestration files (keep nginx/default.conf.template accessible to Dockerfile)
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml
+render.yaml
+node_modules/

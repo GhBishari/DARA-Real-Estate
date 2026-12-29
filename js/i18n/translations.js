@@ -25,6 +25,7 @@
       'a11y.openMenu': 'Open navigation menu',
       'a11y.closeMenu': 'Close navigation menu',
       'a11y.savedLink': 'View saved favorite properties',
+      'a11y.officeLogin': 'Private Office Sign In',
       'a11y.langSwitcher': 'Language Switcher',
       'a11y.closeDialog': 'Close dialog',
       'nav.home': 'Home',
@@ -33,6 +34,7 @@
       'nav.contact': 'Contact',
       'nav.saved': 'Saved',
       'nav.explore': 'Explore',
+      'nav.officeLogin': 'Office Login',
       'nav.savedFavorites': 'Saved Favorites',
       'nav.privateOfficePortal': 'Private Office Portal',
 
@@ -664,6 +666,7 @@
       'a11y.openMenu': 'فتح قائمة التنقل',
       'a11y.closeMenu': 'إغلاق قائمة التنقل',
       'a11y.savedLink': 'عرض العقارات المحفوظة',
+      'a11y.officeLogin': 'تسجيل الدخول إلى المكتب الخاص',
       'a11y.langSwitcher': 'تبديل اللغة',
       'a11y.closeDialog': 'إغلاق النافذة',
       'nav.home': 'الرئيسية',
@@ -672,6 +675,7 @@
       'nav.contact': 'تواصل معنا',
       'nav.saved': 'المحفوظات',
       'nav.explore': 'استكشف',
+      'nav.officeLogin': 'المكتب الخاص',
       'nav.savedFavorites': 'المفضلة المحفوظة',
       'nav.privateOfficePortal': 'بوابة المكتب الخاص',
 
